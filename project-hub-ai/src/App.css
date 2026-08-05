@@ -1,0 +1,532 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap");
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-family: "Inter", Arial, sans-serif;
+  background: #0f172a;
+  color: #ffffff;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ==============================
+   HOME PAGE
+============================== */
+
+.app {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 80% 20%, rgba(99, 102, 241, 0.25), transparent 35%),
+    linear-gradient(135deg, #0f172a, #1e293b, #312e81);
+}
+
+/* Navbar */
+
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 55px;
+  background: rgba(15, 23, 42, 0.88);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+}
+
+.logo,
+.brand-link {
+  color: #70c3f7;
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: -1px;
+  transition: color 0.25s ease;
+}
+
+.logo:hover,
+.brand-link:hover {
+  color: #38bdf8;
+}
+
+.nav-links,
+.navbar > div {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+}
+
+.nav-links a {
+  position: relative;
+  padding: 8px 2px;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+  transition: color 0.25s ease;
+}
+
+.nav-links a::after {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 2px;
+  content: "";
+  background: #38bdf8;
+  transition: width 0.25s ease;
+}
+
+.nav-links a:hover {
+  color: #38bdf8;
+}
+
+.nav-links a:hover::after {
+  width: 100%;
+}
+
+/* Support for the old navbar buttons used inside Repository.jsx */
+
+.navbar button {
+  padding: 8px 4px;
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+  transition: color 0.25s ease;
+}
+
+.navbar button:hover {
+  color: #38bdf8;
+}
+
+/* Hero */
+
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 150px 24px 85px;
+  text-align: center;
+}
+
+.hero h1 {
+  max-width: 1050px;
+  margin-bottom: 26px;
+  font-size: clamp(44px, 6vw, 78px);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: -2.5px;
+}
+
+.hero p {
+  max-width: 850px;
+  margin-bottom: 40px;
+  color: #cbd5e1;
+  font-size: 20px;
+  line-height: 1.8;
+}
+
+.start-btn {
+  padding: 17px 38px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  background: linear-gradient(135deg, #38bdf8, #3b82f6);
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 700;
+  box-shadow: 0 14px 35px rgba(56, 189, 248, 0.3);
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.start-btn:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 45px rgba(56, 189, 248, 0.4);
+}
+
+/* Feature Cards */
+
+.features {
+  width: min(1180px, 92%);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 25px;
+  margin: 0 auto;
+  padding: 30px 0 95px;
+}
+
+.card {
+  min-height: 220px;
+  padding: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.075);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+  transition:
+    transform 0.3s ease,
+    border-color 0.3s ease,
+    background 0.3s ease;
+}
+
+.card:hover {
+  border-color: rgba(56, 189, 248, 0.55);
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateY(-8px);
+}
+
+.card h3 {
+  margin-bottom: 15px;
+  color: #7dd3fc;
+  font-size: 22px;
+}
+
+.card p {
+  color: #cbd5e1;
+  line-height: 1.75;
+}
+
+footer {
+  padding: 32px 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  color: #94a3b8;
+  text-align: center;
+}
+
+/* ==============================
+   REPOSITORY PAGE
+============================== */
+
+.repository-page {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 80% 20%, rgba(99, 102, 241, 0.22), transparent 35%),
+    linear-gradient(135deg, #0f172a, #1e293b, #312e81);
+}
+
+.repository-container {
+  width: min(1200px, 92%);
+  margin: 0 auto;
+  padding: 145px 0 80px;
+}
+
+.repository-header {
+  max-width: 850px;
+  margin: 0 auto 45px;
+  text-align: center;
+}
+
+.section-label {
+  margin-bottom: 12px;
+  color: #38bdf8;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.repository-header h1 {
+  margin-bottom: 20px;
+  font-size: clamp(38px, 5vw, 62px);
+  line-height: 1.12;
+  letter-spacing: -1.5px;
+}
+
+.repository-header > p:last-child {
+  color: #cbd5e1;
+  font-size: 18px;
+  line-height: 1.8;
+}
+
+/* Search and Filters */
+
+.search-panel {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 15px;
+  padding: 20px;
+  margin-bottom: 25px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(14px);
+}
+
+.search-panel input,
+.search-panel select {
+  width: 100%;
+  padding: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  outline: none;
+  background: rgba(15, 23, 42, 0.86);
+  color: #ffffff;
+  font-size: 15px;
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.search-panel input:focus,
+.search-panel select:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+}
+
+.search-panel input::placeholder {
+  color: #94a3b8;
+}
+
+.search-panel select option {
+  background: #0f172a;
+  color: #ffffff;
+}
+
+/* Duplicate Result Messages */
+
+.duplicate-message {
+  padding: 16px 20px;
+  margin-bottom: 30px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+.duplicate-found {
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  background: rgba(239, 68, 68, 0.17);
+  color: #fecaca;
+}
+
+.duplicate-clear {
+  border: 1px solid rgba(34, 197, 94, 0.4);
+  background: rgba(34, 197, 94, 0.15);
+  color: #bbf7d0;
+}
+
+/* Repository Results */
+
+.results-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 35px 0 22px;
+}
+
+.results-heading h2 {
+  font-size: 30px;
+}
+
+.results-heading span {
+  color: #94a3b8;
+}
+
+.repository-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.repository-card {
+  min-height: 350px;
+  display: flex;
+  flex-direction: column;
+  padding: 25px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+  transition:
+    transform 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.repository-card:hover {
+  border-color: rgba(56, 189, 248, 0.55);
+  transform: translateY(-8px);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.28);
+}
+
+.repository-card-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.repository-card-top span {
+  padding: 7px 11px;
+  border-radius: 20px;
+  background: rgba(56, 189, 248, 0.15);
+  color: #bae6fd;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.repository-card h3 {
+  margin-bottom: 16px;
+  color: #ffffff;
+  font-size: 21px;
+  line-height: 1.4;
+}
+
+.repository-card > p {
+  margin-bottom: 20px;
+  color: #cbd5e1;
+  line-height: 1.7;
+}
+
+.technology-box {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 13px;
+  margin-top: auto;
+  margin-bottom: 18px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.62);
+}
+
+.technology-box strong {
+  color: #38bdf8;
+  font-size: 13px;
+}
+
+.technology-box span {
+  color: #e2e8f0;
+  font-size: 14px;
+}
+
+.view-project-btn {
+  width: 100%;
+  padding: 13px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #38bdf8, #3b82f6);
+  color: #ffffff;
+  font-weight: 700;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.view-project-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(56, 189, 248, 0.25);
+}
+
+/* Empty Result */
+
+.empty-results {
+  padding: 55px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.06);
+  text-align: center;
+}
+
+.empty-results h3 {
+  margin-bottom: 10px;
+}
+
+.empty-results p {
+  color: #94a3b8;
+}
+
+/* ==============================
+   RESPONSIVE DESIGN
+============================== */
+
+@media (max-width: 900px) {
+  .features,
+  .repository-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .search-panel {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 650px) {
+  .navbar {
+    padding: 16px 18px;
+  }
+
+  .logo,
+  .brand-link {
+    font-size: 21px;
+  }
+
+  .nav-links,
+  .navbar > div {
+    gap: 11px;
+  }
+
+  .nav-links a,
+  .navbar button {
+    font-size: 13px;
+  }
+
+  .hero {
+    padding-top: 125px;
+  }
+
+  .hero h1 {
+    font-size: 40px;
+    letter-spacing: -1px;
+  }
+
+  .hero p {
+    font-size: 17px;
+  }
+
+  .features,
+  .repository-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .repository-container {
+    padding-top: 125px;
+  }
+
+  .results-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+}
