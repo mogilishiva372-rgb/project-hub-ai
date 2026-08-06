@@ -1,5 +1,4 @@
 import { Routes, Route, NavLink } from "react-router-dom";
-import Login from "./components/Login";
 import Repository from "./components/Repository";
 import "./App.css";
 
@@ -94,6 +93,78 @@ function Home() {
   );
 }
 
+function LoginPage() {
+  return (
+    <div
+      style={{
+        minHeight: "100vh",
+        display: "grid",
+        placeItems: "center",
+        padding: "24px",
+        background: "linear-gradient(135deg,#0f172a,#1e293b,#312e81)",
+        color: "#ffffff",
+      }}
+    >
+      <div
+        style={{
+          width: "min(420px, 100%)",
+          padding: "36px",
+          borderRadius: "18px",
+          background: "rgba(255,255,255,0.08)",
+          border: "1px solid rgba(255,255,255,0.12)",
+        }}
+      >
+        <h1 style={{ textAlign: "center", marginBottom: "22px" }}>Login</h1>
+
+        <input
+          type="email"
+          placeholder="Email"
+          style={{
+            width: "100%",
+            padding: "13px",
+            marginBottom: "14px",
+            borderRadius: "8px",
+            border: "none",
+          }}
+        />
+
+        <input
+          type="password"
+          placeholder="Password"
+          style={{
+            width: "100%",
+            padding: "13px",
+            marginBottom: "18px",
+            borderRadius: "8px",
+            border: "none",
+          }}
+        />
+
+        <button
+          type="button"
+          style={{
+            width: "100%",
+            padding: "13px",
+            border: "none",
+            borderRadius: "8px",
+            background: "#38bdf8",
+            color: "#ffffff",
+            fontWeight: 700,
+          }}
+        >
+          Login
+        </button>
+
+        <p style={{ marginTop: "18px", textAlign: "center" }}>
+          <NavLink to="/" style={{ color: "#38bdf8" }}>
+            Back to Home
+          </NavLink>
+        </p>
+      </div>
+    </div>
+  );
+}
+
 function NotFound() {
   return (
     <div
@@ -103,21 +174,11 @@ function NotFound() {
         placeItems: "center",
         background: "#0f172a",
         color: "#ffffff",
-        textAlign: "center",
-        padding: "24px",
       }}
     >
-      <div>
+      <div style={{ textAlign: "center" }}>
         <h1>Page Not Found</h1>
-
-        <NavLink
-          to="/"
-          style={{
-            display: "inline-block",
-            marginTop: "16px",
-            color: "#38bdf8",
-          }}
-        >
+        <NavLink to="/" style={{ color: "#38bdf8" }}>
           Return to Home
         </NavLink>
       </div>
@@ -130,7 +191,7 @@ function App() {
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/repository" element={<Repository />} />
-      <Route path="/login" element={<Login />} />
+      <Route path="/login" element={<LoginPage />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
