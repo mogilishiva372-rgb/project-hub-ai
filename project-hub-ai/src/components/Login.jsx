@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { supabase } from "../supabaseClient";
 
@@ -22,6 +22,37 @@ function Login() {
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("error");
   const [loading, setLoading] = useState(false);
+  const [checkingSession, setCheckingSession] = useState(true);
+
+  // Check whether user is already logged in
+  useEffect(() => {
+    const checkSession = async () => {
+      try {
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+
+        if (session?.user) {
+          const savedRole =
+            session.user.user_metadata?.role || "Student";
+
+          if (savedRole === "Admin") {
+            navigate("/admin", { replace: true });
+          } else if (savedRole === "Faculty") {
+            navigate("/faculty", { replace: true });
+          } else {
+            navigate("/student", { replace: true });
+          }
+        }
+      } catch (error) {
+        console.error("Session check error:", error);
+      } finally {
+        setCheckingSession(false);
+      }
+    };
+
+    checkSession();
+  }, [navigate]);
 
   const handleLogin = async (event) => {
     event.preventDefault();
@@ -71,6 +102,7 @@ function Login() {
         return;
       }
 
+      // App.jsx will also detect this Supabase session automatically
       localStorage.setItem(
         "userEmail",
         data.user.email || ""
@@ -87,11 +119,11 @@ function Login() {
       );
 
       if (savedRole === "Admin") {
-        navigate("/admin");
+        navigate("/admin", { replace: true });
       } else if (savedRole === "Faculty") {
-        navigate("/faculty");
+        navigate("/faculty", { replace: true });
       } else {
-        navigate("/student");
+        navigate("/student", { replace: true });
       }
     } catch (error) {
       console.error("Login error:", error);
@@ -103,6 +135,23 @@ function Login() {
       setLoading(false);
     }
   };
+
+  if (checkingSession) {
+    return (
+      <div
+        style={{
+          minHeight: "100vh",
+          display: "grid",
+          placeItems: "center",
+          background:
+            "linear-gradient(135deg,#0f172a,#1e293b,#312e81)",
+          color: "#ffffff",
+        }}
+      >
+        Checking account...
+      </div>
+    );
+  }
 
   return (
     <div
@@ -129,6 +178,21 @@ function Login() {
             "0 20px 55px rgba(0,0,0,0.35)",
         }}
       >
+        <div
+          style={{
+            width: "72px",
+            height: "72px",
+            margin: "0 auto 18px",
+            borderRadius: "50%",
+            display: "grid",
+            placeItems: "center",
+            background: "#38bdf8",
+            fontSize: "34px",
+          }}
+        >
+          👤
+        </div>
+
         <h1
           style={{
             textAlign: "center",
@@ -148,8 +212,6 @@ function Login() {
           Login to your account
         </p>
 
-        {/* EMAIL */}
-
         <input
           type="email"
           placeholder="Enter Email"
@@ -160,8 +222,6 @@ function Login() {
           autoComplete="email"
           style={inputStyle}
         />
-
-        {/* PASSWORD */}
 
         <input
           type="password"
@@ -174,8 +234,6 @@ function Login() {
           style={inputStyle}
         />
 
-        {/* ROLE */}
-
         <select
           value={selectedRole}
           onChange={(event) =>
@@ -183,20 +241,10 @@ function Login() {
           }
           style={inputStyle}
         >
-          <option value="Student">
-            Student
-          </option>
-
-          <option value="Faculty">
-            Faculty
-          </option>
-
-          <option value="Admin">
-            Admin
-          </option>
+          <option value="Student">Student</option>
+          <option value="Faculty">Faculty</option>
+          <option value="Admin">Admin</option>
         </select>
-
-        {/* LOGIN BUTTON */}
 
         <button
           type="submit"
@@ -222,8 +270,6 @@ function Login() {
             : `Login as ${selectedRole}`}
         </button>
 
-        {/* LOGIN MESSAGE */}
-
         {message && (
           <p
             style={{
@@ -239,8 +285,6 @@ function Login() {
             {message}
           </p>
         )}
-
-        {/* CREATE ACCOUNT */}
 
         <p
           style={{
@@ -261,8 +305,6 @@ function Login() {
           </NavLink>
         </p>
 
-        {/* FORGOT PASSWORD */}
-
         <p
           style={{
             marginTop: "14px",
@@ -279,8 +321,6 @@ function Login() {
             Forgot Password?
           </NavLink>
         </p>
-
-        {/* BACK HOME */}
 
         <p
           style={{

@@ -1,11 +1,169 @@
-import { Routes, Route, NavLink } from "react-router-dom";
+import { useEffect, useState } from "react";
+import {
+  Routes,
+  Route,
+  NavLink,
+  useNavigate,
+} from "react-router-dom";
+
 import Repository from "./components/Repository";
 import Login from "./components/Login";
 import Register from "./components/Register";
 import ForgotPassword from "./components/ForgotPassword";
+import { supabase } from "./supabaseClient";
+
 import "./App.css";
 
-function Home() {
+/* =========================================
+   PROFILE MENU
+========================================= */
+
+function ProfileMenu({
+  userEmail,
+  userRole,
+  handleLogout,
+}) {
+  const [open, setOpen] = useState(false);
+
+  const getDashboardPath = () => {
+    if (userRole === "Admin") {
+      return "/admin";
+    }
+
+    if (userRole === "Faculty") {
+      return "/faculty";
+    }
+
+    return "/student";
+  };
+
+  return (
+    <div
+      style={{
+        position: "relative",
+      }}
+    >
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        title="Profile"
+        style={{
+          width: "42px",
+          height: "42px",
+          borderRadius: "50%",
+          border: "2px solid #38bdf8",
+          background: "rgba(56,189,248,0.12)",
+          color: "#ffffff",
+          fontSize: "21px",
+          display: "grid",
+          placeItems: "center",
+          cursor: "pointer",
+        }}
+      >
+        👤
+      </button>
+
+      {open && (
+        <div
+          style={{
+            position: "absolute",
+            top: "52px",
+            right: "0",
+            width: "250px",
+            padding: "18px",
+            borderRadius: "14px",
+            background: "#1e293b",
+            border:
+              "1px solid rgba(255,255,255,0.14)",
+            boxShadow:
+              "0 20px 45px rgba(0,0,0,0.4)",
+            zIndex: 3000,
+          }}
+        >
+          <div
+            style={{
+              textAlign: "center",
+              paddingBottom: "15px",
+              borderBottom:
+                "1px solid rgba(255,255,255,0.1)",
+            }}
+          >
+            <div
+              style={{
+                width: "55px",
+                height: "55px",
+                margin: "0 auto 10px",
+                borderRadius: "50%",
+                display: "grid",
+                placeItems: "center",
+                background: "#38bdf8",
+                fontSize: "26px",
+              }}
+            >
+              👤
+            </div>
+
+            <strong>{userRole}</strong>
+
+            <p
+              style={{
+                marginTop: "5px",
+                color: "#cbd5e1",
+                fontSize: "13px",
+                wordBreak: "break-all",
+              }}
+            >
+              {userEmail}
+            </p>
+          </div>
+
+          <NavLink
+            to={getDashboardPath()}
+            onClick={() => setOpen(false)}
+            style={{
+              display: "block",
+              padding: "12px",
+              marginTop: "10px",
+              borderRadius: "8px",
+              color: "#ffffff",
+              textAlign: "center",
+            }}
+          >
+            Dashboard
+          </NavLink>
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            style={{
+              width: "100%",
+              padding: "12px",
+              marginTop: "8px",
+              border: "none",
+              borderRadius: "8px",
+              background: "#ef4444",
+              color: "#ffffff",
+              fontWeight: "700",
+              cursor: "pointer",
+            }}
+          >
+            Logout
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* =========================================
+   HOME PAGE
+========================================= */
+
+function Home({
+  userEmail,
+  userRole,
+  handleLogout,
+}) {
   return (
     <div className="app">
       <nav className="navbar">
@@ -14,24 +172,57 @@ function Home() {
         </NavLink>
 
         <div className="nav-links">
-          <NavLink to="/">Home</NavLink>
-          <NavLink to="/repository">Repository</NavLink>
-          <NavLink to="/login">Login</NavLink>
+          <NavLink to="/">
+            Home
+          </NavLink>
+
+          <NavLink to="/repository">
+            Repository
+          </NavLink>
+
+          {userEmail ? (
+            <ProfileMenu
+              userEmail={userEmail}
+              userRole={userRole}
+              handleLogout={handleLogout}
+            />
+          ) : (
+            <NavLink to="/login">
+              Login
+            </NavLink>
+          )}
         </div>
       </nav>
 
       <main>
         <section className="hero">
-          <h1>AI-Powered Academic Project Repository</h1>
+          <h1>
+            AI-Powered Academic Project Repository
+          </h1>
 
           <p>
-            Search previous college projects, avoid duplicate project titles,
-            upload innovative projects, and get faculty approval through one
+            Search previous college projects, avoid
+            duplicate project titles, upload innovative
+            projects, and get faculty approval through one
             intelligent platform.
           </p>
 
+          {userEmail && (
+            <p
+              style={{
+                color: "#86efac",
+                marginBottom: "18px",
+              }}
+            >
+              Welcome {userEmail} ({userRole})
+            </p>
+          )}
+
           <NavLink to="/repository">
-            <button type="button" className="start-btn">
+            <button
+              type="button"
+              className="start-btn"
+            >
               Explore Projects
             </button>
           </NavLink>
@@ -40,65 +231,79 @@ function Home() {
         <section className="features">
           <div className="card">
             <h3>🔍 Smart Search</h3>
+
             <p>
-              Search previous academic projects and immediately identify
-              whether a similar project already exists.
+              Search previous academic projects and
+              immediately identify whether a similar
+              project already exists.
             </p>
           </div>
 
           <div className="card">
             <h3>🤖 Duplicate Detection</h3>
+
             <p>
-              Compare new project titles with previous college projects before
-              selecting a topic.
+              Compare new project titles with previous
+              college projects before selecting a topic.
             </p>
           </div>
 
           <div className="card">
             <h3>📂 Central Repository</h3>
+
             <p>
-              Store approved projects, reports, technologies, departments, and
+              Store approved projects, reports,
+              technologies, departments, and
               academic-year details in one place.
             </p>
           </div>
 
           <div className="card">
             <h3>✅ Admin Approval</h3>
+
             <p>
-              Administrators can review, approve, or reject submitted academic
-              projects.
+              Administrators can review, approve, or
+              reject submitted academic projects.
             </p>
           </div>
 
           <div className="card">
             <h3>📤 Project Upload</h3>
+
             <p>
-              Students can upload project titles, abstracts, technologies, and
-              documentation.
+              Students can upload project titles,
+              abstracts, technologies, and documentation.
             </p>
           </div>
 
           <div className="card">
             <h3>👥 User Management</h3>
+
             <p>
-              Manage Student, Faculty, and Admin accounts with role-based
-              access.
+              Manage Student, Faculty, and Admin accounts
+              with role-based access.
             </p>
           </div>
         </section>
       </main>
 
       <footer>
-        © 2026 Project Hub AI | Academic Project Repository and Duplicate
-        Detection System
+        © 2026 Project Hub AI | Academic Project
+        Repository and Duplicate Detection System
       </footer>
     </div>
   );
 }
 
-function Dashboard({ role }) {
-  const email = localStorage.getItem("userEmail");
+/* =========================================
+   DASHBOARD
+========================================= */
 
+function Dashboard({
+  role,
+  userEmail,
+  handleLogout,
+}) {
   return (
     <div
       style={{
@@ -106,7 +311,8 @@ function Dashboard({ role }) {
         display: "grid",
         placeItems: "center",
         padding: "24px",
-        background: "linear-gradient(135deg,#0f172a,#1e293b,#312e81)",
+        background:
+          "linear-gradient(135deg,#0f172a,#1e293b,#312e81)",
         color: "#ffffff",
       }}
     >
@@ -116,15 +322,64 @@ function Dashboard({ role }) {
           padding: "40px",
           borderRadius: "20px",
           textAlign: "center",
-          background: "rgba(255,255,255,0.08)",
-          border: "1px solid rgba(255,255,255,0.12)",
+          background:
+            "rgba(255,255,255,0.08)",
+          border:
+            "1px solid rgba(255,255,255,0.12)",
         }}
       >
-        <h1>{role} Dashboard</h1>
+        <div
+          style={{
+            width: "80px",
+            height: "80px",
+            margin: "0 auto 20px",
+            borderRadius: "50%",
+            display: "grid",
+            placeItems: "center",
+            background: "#38bdf8",
+            fontSize: "38px",
+          }}
+        >
+          👤
+        </div>
 
-        <p style={{ marginTop: "15px", color: "#cbd5e1" }}>
-          Logged in as: {email || "Unknown user"}
+        <h1>
+          {role} Dashboard
+        </h1>
+
+        <p
+          style={{
+            marginTop: "15px",
+            color: "#cbd5e1",
+          }}
+        >
+          Logged in as:
         </p>
+
+        <p
+          style={{
+            marginTop: "5px",
+            color: "#86efac",
+          }}
+        >
+          {userEmail || "Unknown user"}
+        </p>
+
+        <NavLink
+          to="/"
+          style={{
+            display: "inline-block",
+            marginTop: "25px",
+            marginRight: "10px",
+            padding: "13px 22px",
+            borderRadius: "10px",
+            background: "#6366f1",
+            color: "#ffffff",
+            fontWeight: "700",
+          }}
+        >
+          Home
+        </NavLink>
 
         <NavLink
           to="/repository"
@@ -140,10 +395,33 @@ function Dashboard({ role }) {
         >
           Open Repository
         </NavLink>
+
+        <button
+          type="button"
+          onClick={handleLogout}
+          style={{
+            display: "block",
+            width: "100%",
+            marginTop: "20px",
+            padding: "13px",
+            border: "none",
+            borderRadius: "10px",
+            background: "#ef4444",
+            color: "#ffffff",
+            fontWeight: "700",
+            cursor: "pointer",
+          }}
+        >
+          Logout
+        </button>
       </div>
     </div>
   );
 }
+
+/* =========================================
+   NOT FOUND
+========================================= */
 
 function NotFound() {
   return (
@@ -156,8 +434,14 @@ function NotFound() {
         color: "#ffffff",
       }}
     >
-      <div style={{ textAlign: "center" }}>
-        <h1>Page Not Found</h1>
+      <div
+        style={{
+          textAlign: "center",
+        }}
+      >
+        <h1>
+          Page Not Found
+        </h1>
 
         <NavLink
           to="/"
@@ -174,13 +458,180 @@ function NotFound() {
   );
 }
 
+/* =========================================
+   APP
+========================================= */
+
 function App() {
+  const navigate = useNavigate();
+
+  const [userEmail, setUserEmail] =
+    useState(null);
+
+  const [userRole, setUserRole] =
+    useState(null);
+
+  const [authLoading, setAuthLoading] =
+    useState(true);
+
+  /* Check existing Supabase session */
+
+  useEffect(() => {
+    const loadSession = async () => {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      if (session?.user) {
+        const user = session.user;
+
+        const role =
+          user.user_metadata?.role ||
+          "Student";
+
+        setUserEmail(user.email);
+        setUserRole(role);
+
+        localStorage.setItem(
+          "userEmail",
+          user.email || ""
+        );
+
+        localStorage.setItem(
+          "userRole",
+          role
+        );
+      } else {
+        setUserEmail(null);
+        setUserRole(null);
+      }
+
+      setAuthLoading(false);
+    };
+
+    loadSession();
+
+    /* Listen for login/logout changes */
+
+    const {
+      data: { subscription },
+    } =
+      supabase.auth.onAuthStateChange(
+        (event, session) => {
+          if (session?.user) {
+            const user = session.user;
+
+            const role =
+              user.user_metadata?.role ||
+              "Student";
+
+            setUserEmail(user.email);
+            setUserRole(role);
+
+            localStorage.setItem(
+              "userEmail",
+              user.email || ""
+            );
+
+            localStorage.setItem(
+              "userRole",
+              role
+            );
+          } else {
+            setUserEmail(null);
+            setUserRole(null);
+
+            localStorage.removeItem(
+              "userEmail"
+            );
+
+            localStorage.removeItem(
+              "userRole"
+            );
+          }
+        }
+      );
+
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  /* Logout */
+
+  const handleLogout = async () => {
+    try {
+      await supabase.auth.signOut();
+
+      localStorage.removeItem(
+        "userEmail"
+      );
+
+      localStorage.removeItem(
+        "userRole"
+      );
+
+      setUserEmail(null);
+      setUserRole(null);
+
+      navigate("/login");
+    } catch (error) {
+      console.error(
+        "Logout error:",
+        error
+      );
+    }
+  };
+
+  if (authLoading) {
+    return (
+      <div
+        style={{
+          minHeight: "100vh",
+          display: "grid",
+          placeItems: "center",
+          background: "#0f172a",
+          color: "#ffffff",
+        }}
+      >
+        Loading Project Hub AI...
+      </div>
+    );
+  }
+
   return (
     <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/repository" element={<Repository />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
+      <Route
+        path="/"
+        element={
+          <Home
+            userEmail={userEmail}
+            userRole={userRole}
+            handleLogout={handleLogout}
+          />
+        }
+      />
+
+      <Route
+        path="/repository"
+        element={
+          <Repository
+            userEmail={userEmail}
+            userRole={userRole}
+            handleLogout={handleLogout}
+          />
+        }
+      />
+
+      <Route
+        path="/login"
+        element={<Login />}
+      />
+
+      <Route
+        path="/register"
+        element={<Register />}
+      />
 
       <Route
         path="/forgot-password"
@@ -189,20 +640,41 @@ function App() {
 
       <Route
         path="/student"
-        element={<Dashboard role="Student" />}
+        element={
+          <Dashboard
+            role="Student"
+            userEmail={userEmail}
+            handleLogout={handleLogout}
+          />
+        }
       />
 
       <Route
         path="/faculty"
-        element={<Dashboard role="Faculty" />}
+        element={
+          <Dashboard
+            role="Faculty"
+            userEmail={userEmail}
+            handleLogout={handleLogout}
+          />
+        }
       />
 
       <Route
         path="/admin"
-        element={<Dashboard role="Admin" />}
+        element={
+          <Dashboard
+            role="Admin"
+            userEmail={userEmail}
+            handleLogout={handleLogout}
+          />
+        }
       />
 
-      <Route path="*" element={<NotFound />} />
+      <Route
+        path="*"
+        element={<NotFound />}
+      />
     </Routes>
   );
 }
