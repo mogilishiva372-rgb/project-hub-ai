@@ -1,0 +1,298 @@
+import { useState } from "react";
+import { NavLink, useNavigate } from "react-router-dom";
+import { supabase } from "../supabaseClient";
+
+function Register() {
+  const navigate = useNavigate();
+
+  const [fullName, setFullName] = useState("");
+  const [idNumber, setIdNumber] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [role, setRole] = useState("Student");
+  const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("error");
+  const [loading, setLoading] = useState(false);
+
+  const handleRegister = async (event) => {
+    event.preventDefault();
+
+    setMessage("");
+    setMessageType("error");
+
+    if (
+      !fullName.trim() ||
+      !idNumber.trim() ||
+      !email.trim() ||
+      !password ||
+      !confirmPassword
+    ) {
+      setMessage("Please fill all fields.");
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      setMessage("Passwords do not match.");
+      return;
+    }
+
+    if (password.length < 6) {
+      setMessage("Password must contain at least 6 characters.");
+      return;
+    }
+
+    // Only Student and Faculty accounts can be created here
+    if (role !== "Student" && role !== "Faculty") {
+      setMessage("Invalid account role.");
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      const { data, error } = await supabase.auth.signUp({
+        email: email.trim(),
+        password,
+
+        options: {
+          data: {
+            full_name: fullName.trim(),
+            id_number: idNumber.trim(),
+            role,
+          },
+        },
+      });
+
+      if (error) {
+        setMessage(error.message);
+        return;
+      }
+
+      if (data.user) {
+        setMessageType("success");
+
+        if (data.session) {
+          setMessage(
+            `${role} account created successfully. You can now login.`
+          );
+        } else {
+          setMessage(
+            `${role} account created. Please check your email for confirmation before login.`
+          );
+        }
+
+        setTimeout(() => {
+          navigate("/login");
+        }, 2000);
+      }
+    } catch (error) {
+      console.error("Registration error:", error);
+      setMessage("Unable to create account. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getIdPlaceholder = () => {
+    if (role === "Student") {
+      return "Roll Number";
+    }
+
+    return "Faculty ID";
+  };
+
+  return (
+    <div
+      style={{
+        minHeight: "100vh",
+        display: "grid",
+        placeItems: "center",
+        padding: "24px",
+        background:
+          "linear-gradient(135deg,#0f172a,#1e293b,#312e81)",
+        color: "#ffffff",
+      }}
+    >
+      <form
+        onSubmit={handleRegister}
+        style={{
+          width: "min(430px, 100%)",
+          padding: "38px",
+          borderRadius: "20px",
+          background: "rgba(255,255,255,0.08)",
+          border: "1px solid rgba(255,255,255,0.13)",
+          boxShadow: "0 20px 55px rgba(0,0,0,0.35)",
+        }}
+      >
+        <h1
+          style={{
+            textAlign: "center",
+            marginBottom: "8px",
+          }}
+        >
+          Project Hub AI
+        </h1>
+
+        <p
+          style={{
+            textAlign: "center",
+            marginBottom: "25px",
+            color: "#cbd5e1",
+          }}
+        >
+          Create your account
+        </p>
+
+        <label
+          style={{
+            display: "block",
+            marginBottom: "8px",
+            color: "#cbd5e1",
+          }}
+        >
+          Select Role
+        </label>
+
+        <select
+          value={role}
+          onChange={(event) => {
+            setRole(event.target.value);
+            setIdNumber("");
+          }}
+          style={inputStyle}
+        >
+          <option value="Student">Student</option>
+          <option value="Faculty">Faculty</option>
+        </select>
+
+        <input
+          type="text"
+          placeholder="Full Name"
+          value={fullName}
+          onChange={(event) => setFullName(event.target.value)}
+          style={inputStyle}
+        />
+
+        <input
+          type="text"
+          placeholder={getIdPlaceholder()}
+          value={idNumber}
+          onChange={(event) => setIdNumber(event.target.value)}
+          style={inputStyle}
+        />
+
+        <input
+          type="email"
+          placeholder="Email"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          autoComplete="email"
+          style={inputStyle}
+        />
+
+        <input
+          type="password"
+          placeholder="Password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          autoComplete="new-password"
+          style={inputStyle}
+        />
+
+        <input
+          type="password"
+          placeholder="Confirm Password"
+          value={confirmPassword}
+          onChange={(event) => setConfirmPassword(event.target.value)}
+          autoComplete="new-password"
+          style={inputStyle}
+        />
+
+        <button
+          type="submit"
+          disabled={loading}
+          style={{
+            width: "100%",
+            padding: "14px",
+            border: "none",
+            borderRadius: "10px",
+            background: loading ? "#64748b" : "#38bdf8",
+            color: "#ffffff",
+            fontWeight: "700",
+            fontSize: "16px",
+            cursor: loading ? "not-allowed" : "pointer",
+          }}
+        >
+          {loading
+            ? "Creating Account..."
+            : `Create ${role} Account`}
+        </button>
+
+        {message && (
+          <p
+            style={{
+              marginTop: "16px",
+              textAlign: "center",
+              lineHeight: "1.5",
+              color:
+                messageType === "success"
+                  ? "#86efac"
+                  : "#fca5a5",
+            }}
+          >
+            {message}
+          </p>
+        )}
+
+        <p
+          style={{
+            marginTop: "20px",
+            textAlign: "center",
+            color: "#cbd5e1",
+          }}
+        >
+          Already have an account?{" "}
+          <NavLink
+            to="/login"
+            style={{
+              color: "#38bdf8",
+              fontWeight: "700",
+            }}
+          >
+            Login
+          </NavLink>
+        </p>
+
+        <p
+          style={{
+            marginTop: "16px",
+            textAlign: "center",
+          }}
+        >
+          <NavLink
+            to="/"
+            style={{
+              color: "#38bdf8",
+            }}
+          >
+            ← Back to Home
+          </NavLink>
+        </p>
+      </form>
+    </div>
+  );
+}
+
+const inputStyle = {
+  width: "100%",
+  padding: "14px",
+  marginBottom: "15px",
+  border: "none",
+  borderRadius: "10px",
+  outline: "none",
+  boxSizing: "border-box",
+  fontSize: "15px",
+};
+
+export default Register;

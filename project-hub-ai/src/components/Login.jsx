@@ -1,134 +1,202 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { supabase } from "../supabaseClient";
+
+const inputStyle = {
+  width: "100%",
+  padding: "14px",
+  marginBottom: "15px",
+  border: "none",
+  borderRadius: "10px",
+  outline: "none",
+  boxSizing: "border-box",
+  fontSize: "16px",
+};
 
 function Login() {
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState("Student");
+  const [selectedRole, setSelectedRole] = useState("Student");
+  const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("error");
   const [loading, setLoading] = useState(false);
 
-  async function handleLogin(e) {
-    e.preventDefault();
+  const handleLogin = async (event) => {
+    event.preventDefault();
 
-    if (!email || !password) {
-      alert("Please enter email and password.");
+    setMessage("");
+    setMessageType("error");
+
+    if (!email.trim() || !password) {
+      setMessage("Please enter your email and password.");
       return;
     }
 
-    setLoading(true);
+    try {
+      setLoading(true);
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+      const { data, error } =
+        await supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password,
+        });
 
-    setLoading(false);
+      if (error) {
+        setMessage(error.message);
+        return;
+      }
 
-    if (error) {
-      alert(error.message);
-      return;
+      if (!data.user) {
+        setMessage(
+          "Login failed. User information was not returned."
+        );
+        return;
+      }
+
+      const savedRole =
+        data.user.user_metadata?.role || "Student";
+
+      if (
+        savedRole.toLowerCase() !==
+        selectedRole.toLowerCase()
+      ) {
+        await supabase.auth.signOut();
+
+        setMessage(
+          `This account is registered as ${savedRole}, not ${selectedRole}.`
+        );
+
+        return;
+      }
+
+      localStorage.setItem(
+        "userEmail",
+        data.user.email || ""
+      );
+
+      localStorage.setItem(
+        "userRole",
+        savedRole
+      );
+
+      setMessageType("success");
+      setMessage(
+        `Login successful as ${savedRole}.`
+      );
+
+      if (savedRole === "Admin") {
+        navigate("/admin");
+      } else if (savedRole === "Faculty") {
+        navigate("/faculty");
+      } else {
+        navigate("/student");
+      }
+    } catch (error) {
+      console.error("Login error:", error);
+
+      setMessage(
+        "Unable to login. Please try again."
+      );
+    } finally {
+      setLoading(false);
     }
-
-    alert("Login Successful!");
-
-    console.log("Logged in as:", role);
-
-    navigate("/repository");
-  }
+  };
 
   return (
     <div
       style={{
         minHeight: "100vh",
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        background: "linear-gradient(135deg,#0f172a,#1e293b,#312e81)",
+        display: "grid",
+        placeItems: "center",
+        padding: "24px",
+        background:
+          "linear-gradient(135deg,#0f172a,#1e293b,#312e81)",
+        color: "#ffffff",
       }}
     >
       <form
         onSubmit={handleLogin}
         style={{
-          width: "420px",
-          padding: "40px",
+          width: "min(430px, 100%)",
+          padding: "38px",
+          borderRadius: "20px",
           background: "rgba(255,255,255,0.08)",
-          backdropFilter: "blur(12px)",
-          borderRadius: "18px",
-          color: "white",
-          boxShadow: "0 10px 30px rgba(0,0,0,0.4)",
+          border:
+            "1px solid rgba(255,255,255,0.13)",
+          boxShadow:
+            "0 20px 55px rgba(0,0,0,0.35)",
         }}
       >
         <h1
           style={{
             textAlign: "center",
-            marginBottom: "10px",
+            marginBottom: "8px",
           }}
         >
           Project Hub AI
         </h1>
 
-        <h3
+        <p
           style={{
             textAlign: "center",
-            color: "#cbd5e1",
             marginBottom: "25px",
+            color: "#cbd5e1",
           }}
         >
-          Login
-        </h3>
+          Login to your account
+        </p>
+
+        {/* EMAIL */}
 
         <input
           type="email"
           placeholder="Enter Email"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          style={{
-            width: "100%",
-            padding: "13px",
-            marginBottom: "15px",
-            borderRadius: "8px",
-            border: "none",
-            outline: "none",
-            boxSizing: "border-box",
-          }}
+          onChange={(event) =>
+            setEmail(event.target.value)
+          }
+          autoComplete="email"
+          style={inputStyle}
         />
+
+        {/* PASSWORD */}
 
         <input
           type="password"
           placeholder="Enter Password"
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          style={{
-            width: "100%",
-            padding: "13px",
-            marginBottom: "15px",
-            borderRadius: "8px",
-            border: "none",
-            outline: "none",
-            boxSizing: "border-box",
-          }}
+          onChange={(event) =>
+            setPassword(event.target.value)
+          }
+          autoComplete="current-password"
+          style={inputStyle}
         />
 
+        {/* ROLE */}
+
         <select
-          value={role}
-          onChange={(e) => setRole(e.target.value)}
-          style={{
-            width: "100%",
-            padding: "13px",
-            marginBottom: "20px",
-            borderRadius: "8px",
-            border: "none",
-            outline: "none",
-            boxSizing: "border-box",
-          }}
+          value={selectedRole}
+          onChange={(event) =>
+            setSelectedRole(event.target.value)
+          }
+          style={inputStyle}
         >
-          <option>Student</option>
-          <option>Faculty</option>
-          <option>Admin</option>
+          <option value="Student">
+            Student
+          </option>
+
+          <option value="Faculty">
+            Faculty
+          </option>
+
+          <option value="Admin">
+            Admin
+          </option>
         </select>
+
+        {/* LOGIN BUTTON */}
 
         <button
           type="submit"
@@ -136,31 +204,98 @@ function Login() {
           style={{
             width: "100%",
             padding: "14px",
-            background: "#38bdf8",
-            color: "white",
             border: "none",
-            borderRadius: "8px",
-            fontSize: "17px",
-            cursor: "pointer",
+            borderRadius: "10px",
+            background: loading
+              ? "#64748b"
+              : "#38bdf8",
+            color: "#ffffff",
+            fontWeight: "700",
+            fontSize: "16px",
+            cursor: loading
+              ? "not-allowed"
+              : "pointer",
           }}
         >
-          {loading ? "Logging in..." : "Login"}
+          {loading
+            ? "Logging in..."
+            : `Login as ${selectedRole}`}
         </button>
+
+        {/* LOGIN MESSAGE */}
+
+        {message && (
+          <p
+            style={{
+              marginTop: "16px",
+              textAlign: "center",
+              lineHeight: "1.5",
+              color:
+                messageType === "success"
+                  ? "#86efac"
+                  : "#fca5a5",
+            }}
+          >
+            {message}
+          </p>
+        )}
+
+        {/* CREATE ACCOUNT */}
 
         <p
           style={{
-            marginTop: "20px",
+            marginTop: "22px",
+            textAlign: "center",
+            color: "#cbd5e1",
+          }}
+        >
+          Don't have an account?{" "}
+          <NavLink
+            to="/register"
+            style={{
+              color: "#38bdf8",
+              fontWeight: "700",
+            }}
+          >
+            Create Account
+          </NavLink>
+        </p>
+
+        {/* FORGOT PASSWORD */}
+
+        <p
+          style={{
+            marginTop: "14px",
             textAlign: "center",
           }}
         >
-          <Link
+          <NavLink
+            to="/forgot-password"
+            style={{
+              color: "#38bdf8",
+              fontWeight: "600",
+            }}
+          >
+            Forgot Password?
+          </NavLink>
+        </p>
+
+        {/* BACK HOME */}
+
+        <p
+          style={{
+            marginTop: "18px",
+            textAlign: "center",
+          }}
+        >
+          <NavLink
             to="/"
             style={{
               color: "#38bdf8",
             }}
           >
             ← Back to Home
-          </Link>
+          </NavLink>
         </p>
       </form>
     </div>

@@ -1,5 +1,8 @@
 import { Routes, Route, NavLink } from "react-router-dom";
 import Repository from "./components/Repository";
+import Login from "./components/Login";
+import Register from "./components/Register";
+import ForgotPassword from "./components/ForgotPassword";
 import "./App.css";
 
 function Home() {
@@ -78,8 +81,8 @@ function Home() {
           <div className="card">
             <h3>👥 User Management</h3>
             <p>
-              Manage student, faculty, and administrator accounts with
-              role-based access.
+              Manage Student, Faculty, and Admin accounts with role-based
+              access.
             </p>
           </div>
         </section>
@@ -93,7 +96,9 @@ function Home() {
   );
 }
 
-function LoginPage() {
+function Dashboard({ role }) {
+  const email = localStorage.getItem("userEmail");
+
   return (
     <div
       style={{
@@ -107,59 +112,34 @@ function LoginPage() {
     >
       <div
         style={{
-          width: "min(420px, 100%)",
-          padding: "36px",
-          borderRadius: "18px",
+          width: "min(600px, 100%)",
+          padding: "40px",
+          borderRadius: "20px",
+          textAlign: "center",
           background: "rgba(255,255,255,0.08)",
           border: "1px solid rgba(255,255,255,0.12)",
         }}
       >
-        <h1 style={{ textAlign: "center", marginBottom: "22px" }}>Login</h1>
+        <h1>{role} Dashboard</h1>
 
-        <input
-          type="email"
-          placeholder="Email"
-          style={{
-            width: "100%",
-            padding: "13px",
-            marginBottom: "14px",
-            borderRadius: "8px",
-            border: "none",
-          }}
-        />
+        <p style={{ marginTop: "15px", color: "#cbd5e1" }}>
+          Logged in as: {email || "Unknown user"}
+        </p>
 
-        <input
-          type="password"
-          placeholder="Password"
+        <NavLink
+          to="/repository"
           style={{
-            width: "100%",
-            padding: "13px",
-            marginBottom: "18px",
-            borderRadius: "8px",
-            border: "none",
-          }}
-        />
-
-        <button
-          type="button"
-          style={{
-            width: "100%",
-            padding: "13px",
-            border: "none",
-            borderRadius: "8px",
+            display: "inline-block",
+            marginTop: "25px",
+            padding: "13px 22px",
+            borderRadius: "10px",
             background: "#38bdf8",
             color: "#ffffff",
-            fontWeight: 700,
+            fontWeight: "700",
           }}
         >
-          Login
-        </button>
-
-        <p style={{ marginTop: "18px", textAlign: "center" }}>
-          <NavLink to="/" style={{ color: "#38bdf8" }}>
-            Back to Home
-          </NavLink>
-        </p>
+          Open Repository
+        </NavLink>
       </div>
     </div>
   );
@@ -178,7 +158,15 @@ function NotFound() {
     >
       <div style={{ textAlign: "center" }}>
         <h1>Page Not Found</h1>
-        <NavLink to="/" style={{ color: "#38bdf8" }}>
+
+        <NavLink
+          to="/"
+          style={{
+            display: "inline-block",
+            marginTop: "16px",
+            color: "#38bdf8",
+          }}
+        >
           Return to Home
         </NavLink>
       </div>
@@ -191,7 +179,29 @@ function App() {
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/repository" element={<Repository />} />
-      <Route path="/login" element={<LoginPage />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+
+      <Route
+        path="/forgot-password"
+        element={<ForgotPassword />}
+      />
+
+      <Route
+        path="/student"
+        element={<Dashboard role="Student" />}
+      />
+
+      <Route
+        path="/faculty"
+        element={<Dashboard role="Faculty" />}
+      />
+
+      <Route
+        path="/admin"
+        element={<Dashboard role="Admin" />}
+      />
+
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
