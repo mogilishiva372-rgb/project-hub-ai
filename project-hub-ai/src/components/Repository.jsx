@@ -6,7 +6,7 @@ const projects = [
     id: 1,
     title: "HOPSAFE - Emergency Alert Application",
     department: "Computer Science",
-    year: "2026",
+    year: "2023-2026",
     technology:
       "Android, Bluetooth, Offline Communication, Multi-Hop Communication",
     abstract:
@@ -19,7 +19,7 @@ const projects = [
     id: 2,
     title: "Language Translator App with AI-Powered Features",
     department: "Computer Science",
-    year: "2026",
+    year: "2023-2026",
     technology:
       "Android, Artificial Intelligence, OCR, Google ML Kit, Camera Translation",
     abstract:
@@ -32,7 +32,7 @@ const projects = [
     id: 3,
     title: "Price Comparison System Based on Electronics",
     department: "Computer Science",
-    year: "2026",
+    year: "2023-2026",
     technology:
       "Python Flask, SerpAPI, Web Application, E-Commerce Price Comparison",
     abstract:
@@ -45,7 +45,7 @@ const projects = [
     id: 4,
     title: "PawCare - Pet Adoption and Pet Care Management System",
     department: "Computer Science",
-    year: "2026",
+    year: "2023-2026",
     technology:
       "Flutter, Python Flask, API, Database, Mobile Application",
     abstract:
@@ -58,7 +58,7 @@ const projects = [
     id: 5,
     title: "AI-Based Skill-to-Career Mapper",
     department: "Computer Science",
-    year: "2026",
+    year: "2023-2026",
     technology:
       "Artificial Intelligence, Machine Learning, Python, Flask, Scikit-learn",
     abstract:
@@ -71,7 +71,7 @@ const projects = [
     id: 6,
     title: "Smart Canteen Pre-Order and Queue Management System",
     department: "Computer Science",
-    year: "2026",
+    year: "2023-2026",
     technology:
       "Web Application, Mobile Application, Digital Ordering, Queue Management",
     abstract:
@@ -84,7 +84,7 @@ const projects = [
     id: 7,
     title: "AI Proctoring System - A Website for Online Examination",
     department: "Computer Science",
-    year: "2026",
+    year: "2023-2026",
     technology:
       "Artificial Intelligence, Computer Vision, Webcam Monitoring, Web Application",
     abstract:
@@ -99,7 +99,7 @@ const projects = [
     title:
       "Automatic Personal Expense Tracker with Investment Guidance and Tax Estimation",
     department: "Computer Science",
-    year: "2026",
+    year: "2023-2026",
     technology:
       "Mobile Application, Expense Analytics, Investment Guidance, Tax Estimation",
     abstract:
@@ -114,7 +114,7 @@ const projects = [
     title:
       "Eat2Fit - Intelligent Diet, Health & Fitness Management System",
     department: "Computer Science",
-    year: "2026",
+    year: "2023-2026",
     technology:
       "Kotlin, Jetpack Compose, Room Database, AlarmManager, Groq AI API",
     abstract:
@@ -129,7 +129,7 @@ const projects = [
     title:
       "AI Powered Personalized Health Tips According to Weather and Seasonal Intelligence",
     department: "Computer Science",
-    year: "2026",
+    year: "2023-2026",
     technology:
       "Android, AI, OpenWeatherMap REST API, SQLite, SharedPreferences, Rule-Based Expert System",
     abstract:
@@ -143,7 +143,7 @@ const projects = [
     id: 11,
     title: "Skin Cancer Detection",
     department: "Computer Science",
-    year: "2026",
+    year: "2023-2026",
     technology:
       "Artificial Intelligence, Deep Learning, Convolutional Neural Network, Image Processing",
     abstract:
@@ -233,7 +233,10 @@ function Repository() {
               setDepartment(event.target.value)
             }
           >
-            <option value="All">All Departments</option>
+            <option value="All">
+              All Departments
+            </option>
+
             <option value="Computer Science">
               Computer Science
             </option>
@@ -245,11 +248,13 @@ function Repository() {
               setYear(event.target.value)
             }
           >
-            <option value="All">All Years</option>
-            <option value="2026">2026</option>
-            <option value="2025">2025</option>
-            <option value="2024">2024</option>
-            <option value="2023">2023</option>
+            <option value="All">
+              All Years
+            </option>
+
+            <option value="2023-2026">
+              2023-2026
+            </option>
           </select>
         </section>
 
@@ -284,11 +289,18 @@ function Repository() {
                 key={project.id}
               >
                 <div className="repository-card-top">
-                  <span>{project.department}</span>
-                  <span>{project.year}</span>
+                  <span>
+                    {project.department}
+                  </span>
+
+                  <span>
+                    {project.year}
+                  </span>
                 </div>
 
-                <h3>{project.title}</h3>
+                <h3>
+                  {project.title}
+                </h3>
 
                 <p>
                   {project.abstract.length > 180
@@ -300,8 +312,13 @@ function Repository() {
                 </p>
 
                 <div className="technology-box">
-                  <strong>Technologies Used</strong>
-                  <span>{project.technology}</span>
+                  <strong>
+                    Technologies Used
+                  </strong>
+
+                  <span>
+                    {project.technology}
+                  </span>
                 </div>
 
                 <button
@@ -319,6 +336,7 @@ function Repository() {
         ) : (
           <div className="empty-results">
             <h3>No projects found</h3>
+
             <p>
               Try changing your search text or filters.
             </p>
@@ -358,7 +376,11 @@ function Repository() {
               event.stopPropagation()
             }
           >
-            <h2 style={{ marginBottom: "18px" }}>
+            <h2
+              style={{
+                marginBottom: "18px",
+              }}
+            >
               {selectedProject.title}
             </h2>
 

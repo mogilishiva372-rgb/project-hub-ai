@@ -3,6 +3,7 @@ import {
   Routes,
   Route,
   NavLink,
+  Navigate,
   useNavigate,
 } from "react-router-dom";
 
@@ -13,6 +14,47 @@ import ForgotPassword from "./components/ForgotPassword";
 import { supabase } from "./supabaseClient";
 
 import "./App.css";
+
+/* =========================================
+   PROTECTED ROUTE
+========================================= */
+
+function ProtectedRoute({ userEmail, children }) {
+  if (!userEmail) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return children;
+}
+
+/* =========================================
+   ROLE PROTECTED ROUTE
+========================================= */
+
+function RoleProtectedRoute({
+  userEmail,
+  userRole,
+  allowedRole,
+  children,
+}) {
+  if (!userEmail) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (userRole !== allowedRole) {
+    if (userRole === "Admin") {
+      return <Navigate to="/admin" replace />;
+    }
+
+    if (userRole === "Faculty") {
+      return <Navigate to="/faculty" replace />;
+    }
+
+    return <Navigate to="/student" replace />;
+  }
+
+  return children;
+}
 
 /* =========================================
    PROFILE MENU
@@ -73,10 +115,8 @@ function ProfileMenu({
             padding: "18px",
             borderRadius: "14px",
             background: "#1e293b",
-            border:
-              "1px solid rgba(255,255,255,0.14)",
-            boxShadow:
-              "0 20px 45px rgba(0,0,0,0.4)",
+            border: "1px solid rgba(255,255,255,0.14)",
+            boxShadow: "0 20px 45px rgba(0,0,0,0.4)",
             zIndex: 3000,
           }}
         >
@@ -164,6 +204,18 @@ function Home({
   userRole,
   handleLogout,
 }) {
+  const getDashboardPath = () => {
+    if (userRole === "Admin") {
+      return "/admin";
+    }
+
+    if (userRole === "Faculty") {
+      return "/faculty";
+    }
+
+    return "/student";
+  };
+
   return (
     <div className="app">
       <nav className="navbar">
@@ -172,13 +224,13 @@ function Home({
         </NavLink>
 
         <div className="nav-links">
-          <NavLink to="/">
-            Home
-          </NavLink>
+          <NavLink to="/">Home</NavLink>
 
-          <NavLink to="/repository">
-            Repository
-          </NavLink>
+          {userEmail && (
+            <NavLink to="/repository">
+              Repository
+            </NavLink>
+          )}
 
           {userEmail ? (
             <ProfileMenu
@@ -207,25 +259,48 @@ function Home({
             intelligent platform.
           </p>
 
-          {userEmail && (
-            <p
-              style={{
-                color: "#86efac",
-                marginBottom: "18px",
-              }}
-            >
-              Welcome {userEmail} ({userRole})
-            </p>
-          )}
+          {!userEmail ? (
+            <>
+              <p
+                style={{
+                  color: "#cbd5e1",
+                  marginBottom: "20px",
+                }}
+              >
+                Please login to access your projects and
+                repository.
+              </p>
 
-          <NavLink to="/repository">
-            <button
-              type="button"
-              className="start-btn"
-            >
-              Explore Projects
-            </button>
-          </NavLink>
+              <NavLink to="/login">
+                <button
+                  type="button"
+                  className="start-btn"
+                >
+                  Login to Continue
+                </button>
+              </NavLink>
+            </>
+          ) : (
+            <>
+              <p
+                style={{
+                  color: "#86efac",
+                  marginBottom: "18px",
+                }}
+              >
+                Welcome {userEmail} ({userRole})
+              </p>
+
+              <NavLink to={getDashboardPath()}>
+                <button
+                  type="button"
+                  className="start-btn"
+                >
+                  Open My Dashboard
+                </button>
+              </NavLink>
+            </>
+          )}
         </section>
 
         <section className="features">
@@ -318,14 +393,12 @@ function Dashboard({
     >
       <div
         style={{
-          width: "min(600px, 100%)",
+          width: "min(650px, 100%)",
           padding: "40px",
           borderRadius: "20px",
           textAlign: "center",
-          background:
-            "rgba(255,255,255,0.08)",
-          border:
-            "1px solid rgba(255,255,255,0.12)",
+          background: "rgba(255,255,255,0.08)",
+          border: "1px solid rgba(255,255,255,0.12)",
         }}
       >
         <div
@@ -343,9 +416,7 @@ function Dashboard({
           👤
         </div>
 
-        <h1>
-          {role} Dashboard
-        </h1>
+        <h1>{role} Dashboard</h1>
 
         <p
           style={{
@@ -353,7 +424,7 @@ function Dashboard({
             color: "#cbd5e1",
           }}
         >
-          Logged in as:
+          Logged in as
         </p>
 
         <p
@@ -362,24 +433,26 @@ function Dashboard({
             color: "#86efac",
           }}
         >
-          {userEmail || "Unknown user"}
+          {userEmail}
         </p>
 
-        <NavLink
-          to="/"
+        <h2
           style={{
-            display: "inline-block",
-            marginTop: "25px",
-            marginRight: "10px",
-            padding: "13px 22px",
-            borderRadius: "10px",
-            background: "#6366f1",
-            color: "#ffffff",
-            fontWeight: "700",
+            marginTop: "30px",
           }}
         >
-          Home
-        </NavLink>
+          My Projects
+        </h2>
+
+        <p
+          style={{
+            marginTop: "10px",
+            color: "#cbd5e1",
+          }}
+        >
+          Your project details will appear here after we
+          connect the repository data to your account.
+        </p>
 
         <NavLink
           to="/repository"
@@ -393,7 +466,7 @@ function Dashboard({
             fontWeight: "700",
           }}
         >
-          Open Repository
+          View My Projects
         </NavLink>
 
         <button
@@ -434,14 +507,8 @@ function NotFound() {
         color: "#ffffff",
       }}
     >
-      <div
-        style={{
-          textAlign: "center",
-        }}
-      >
-        <h1>
-          Page Not Found
-        </h1>
+      <div style={{ textAlign: "center" }}>
+        <h1>Page Not Found</h1>
 
         <NavLink
           to="/"
@@ -474,8 +541,6 @@ function App() {
   const [authLoading, setAuthLoading] =
     useState(true);
 
-  /* Check existing Supabase session */
-
   useEffect(() => {
     const loadSession = async () => {
       const {
@@ -486,8 +551,7 @@ function App() {
         const user = session.user;
 
         const role =
-          user.user_metadata?.role ||
-          "Student";
+          user.user_metadata?.role || "Student";
 
         setUserEmail(user.email);
         setUserRole(role);
@@ -511,65 +575,55 @@ function App() {
 
     loadSession();
 
-    /* Listen for login/logout changes */
-
     const {
       data: { subscription },
-    } =
-      supabase.auth.onAuthStateChange(
-        (event, session) => {
-          if (session?.user) {
-            const user = session.user;
+    } = supabase.auth.onAuthStateChange(
+      (event, session) => {
+        if (session?.user) {
+          const user = session.user;
 
-            const role =
-              user.user_metadata?.role ||
-              "Student";
+          const role =
+            user.user_metadata?.role ||
+            "Student";
 
-            setUserEmail(user.email);
-            setUserRole(role);
+          setUserEmail(user.email);
+          setUserRole(role);
 
-            localStorage.setItem(
-              "userEmail",
-              user.email || ""
-            );
+          localStorage.setItem(
+            "userEmail",
+            user.email || ""
+          );
 
-            localStorage.setItem(
-              "userRole",
-              role
-            );
-          } else {
-            setUserEmail(null);
-            setUserRole(null);
+          localStorage.setItem(
+            "userRole",
+            role
+          );
+        } else {
+          setUserEmail(null);
+          setUserRole(null);
 
-            localStorage.removeItem(
-              "userEmail"
-            );
+          localStorage.removeItem(
+            "userEmail"
+          );
 
-            localStorage.removeItem(
-              "userRole"
-            );
-          }
+          localStorage.removeItem(
+            "userRole"
+          );
         }
-      );
+      }
+    );
 
     return () => {
       subscription.unsubscribe();
     };
   }, []);
 
-  /* Logout */
-
   const handleLogout = async () => {
     try {
       await supabase.auth.signOut();
 
-      localStorage.removeItem(
-        "userEmail"
-      );
-
-      localStorage.removeItem(
-        "userRole"
-      );
+      localStorage.removeItem("userEmail");
+      localStorage.removeItem("userRole");
 
       setUserEmail(null);
       setUserRole(null);
@@ -613,24 +667,34 @@ function App() {
       />
 
       <Route
-        path="/repository"
+        path="/login"
         element={
-          <Repository
-            userEmail={userEmail}
-            userRole={userRole}
-            handleLogout={handleLogout}
-          />
+          userEmail ? (
+            <Navigate
+              to={
+                userRole === "Admin"
+                  ? "/admin"
+                  : userRole === "Faculty"
+                  ? "/faculty"
+                  : "/student"
+              }
+              replace
+            />
+          ) : (
+            <Login />
+          )
         }
       />
 
       <Route
-        path="/login"
-        element={<Login />}
-      />
-
-      <Route
         path="/register"
-        element={<Register />}
+        element={
+          userEmail ? (
+            <Navigate to="/" replace />
+          ) : (
+            <Register />
+          )
+        }
       />
 
       <Route
@@ -639,35 +703,66 @@ function App() {
       />
 
       <Route
+        path="/repository"
+        element={
+          <ProtectedRoute userEmail={userEmail}>
+            <Repository
+              userEmail={userEmail}
+              userRole={userRole}
+              handleLogout={handleLogout}
+            />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
         path="/student"
         element={
-          <Dashboard
-            role="Student"
+          <RoleProtectedRoute
             userEmail={userEmail}
-            handleLogout={handleLogout}
-          />
+            userRole={userRole}
+            allowedRole="Student"
+          >
+            <Dashboard
+              role="Student"
+              userEmail={userEmail}
+              handleLogout={handleLogout}
+            />
+          </RoleProtectedRoute>
         }
       />
 
       <Route
         path="/faculty"
         element={
-          <Dashboard
-            role="Faculty"
+          <RoleProtectedRoute
             userEmail={userEmail}
-            handleLogout={handleLogout}
-          />
+            userRole={userRole}
+            allowedRole="Faculty"
+          >
+            <Dashboard
+              role="Faculty"
+              userEmail={userEmail}
+              handleLogout={handleLogout}
+            />
+          </RoleProtectedRoute>
         }
       />
 
       <Route
         path="/admin"
         element={
-          <Dashboard
-            role="Admin"
+          <RoleProtectedRoute
             userEmail={userEmail}
-            handleLogout={handleLogout}
-          />
+            userRole={userRole}
+            allowedRole="Admin"
+          >
+            <Dashboard
+              role="Admin"
+              userEmail={userEmail}
+              handleLogout={handleLogout}
+            />
+          </RoleProtectedRoute>
         }
       />
 
