@@ -42,7 +42,6 @@ function Register() {
       return;
     }
 
-    // Only Student and Faculty accounts can be created here
     if (role !== "Student" && role !== "Faculty") {
       setMessage("Invalid account role.");
       return;
@@ -51,18 +50,70 @@ function Register() {
     try {
       setLoading(true);
 
-      const { data, error } = await supabase.auth.signUp({
-        email: email.trim(),
-        password,
+      /*
+        =========================================
+        STUDENT ROLL NUMBER VALIDATION
+        =========================================
+      */
 
-        options: {
-          data: {
-            full_name: fullName.trim(),
-            id_number: idNumber.trim(),
-            role,
+      let finalIdNumber = idNumber.trim();
+
+      if (role === "Student") {
+        // Convert to standard format
+        // Example: 24248-cs-079 -> 24248-CS-079
+        finalIdNumber = idNumber
+          .trim()
+          .toUpperCase()
+          .replace(/\s+/g, "");
+
+        const {
+          data: validStudent,
+          error: rollError,
+        } = await supabase
+          .from("valid_students")
+          .select("roll_number")
+          .eq("roll_number", finalIdNumber)
+          .maybeSingle();
+
+        if (rollError) {
+          console.error(
+            "Roll number check error:",
+            rollError
+          );
+
+          setMessage(
+            "Unable to verify roll number. Please try again."
+          );
+          return;
+        }
+
+        if (!validStudent) {
+          setMessage(
+            "Invalid Student Roll Number. Please enter an approved TKR College roll number."
+          );
+          return;
+        }
+      }
+
+      /*
+        =========================================
+        CREATE SUPABASE ACCOUNT
+        =========================================
+      */
+
+      const { data, error } =
+        await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+
+          options: {
+            data: {
+              full_name: fullName.trim(),
+              id_number: finalIdNumber,
+              role,
+            },
           },
-        },
-      });
+        });
 
       if (error) {
         setMessage(error.message);
@@ -87,8 +138,14 @@ function Register() {
         }, 2000);
       }
     } catch (error) {
-      console.error("Registration error:", error);
-      setMessage("Unable to create account. Please try again.");
+      console.error(
+        "Registration error:",
+        error
+      );
+
+      setMessage(
+        "Unable to create account. Please try again."
+      );
     } finally {
       setLoading(false);
     }
@@ -96,7 +153,7 @@ function Register() {
 
   const getIdPlaceholder = () => {
     if (role === "Student") {
-      return "Roll Number";
+      return "Student Roll Number";
     }
 
     return "Faculty ID";
@@ -120,9 +177,12 @@ function Register() {
           width: "min(430px, 100%)",
           padding: "38px",
           borderRadius: "20px",
-          background: "rgba(255,255,255,0.08)",
-          border: "1px solid rgba(255,255,255,0.13)",
-          boxShadow: "0 20px 55px rgba(0,0,0,0.35)",
+          background:
+            "rgba(255,255,255,0.08)",
+          border:
+            "1px solid rgba(255,255,255,0.13)",
+          boxShadow:
+            "0 20px 55px rgba(0,0,0,0.35)",
         }}
       >
         <h1
@@ -133,6 +193,17 @@ function Register() {
         >
           Project Hub AI
         </h1>
+
+        <p
+          style={{
+            textAlign: "center",
+            marginBottom: "8px",
+            color: "#ffffff",
+            fontWeight: "700",
+          }}
+        >
+          TKR College of Engineering & Technology
+        </p>
 
         <p
           style={{
@@ -159,18 +230,26 @@ function Register() {
           onChange={(event) => {
             setRole(event.target.value);
             setIdNumber("");
+            setMessage("");
           }}
           style={inputStyle}
         >
-          <option value="Student">Student</option>
-          <option value="Faculty">Faculty</option>
+          <option value="Student">
+            Student
+          </option>
+
+          <option value="Faculty">
+            Faculty
+          </option>
         </select>
 
         <input
           type="text"
           placeholder="Full Name"
           value={fullName}
-          onChange={(event) => setFullName(event.target.value)}
+          onChange={(event) =>
+            setFullName(event.target.value)
+          }
           style={inputStyle}
         />
 
@@ -178,15 +257,32 @@ function Register() {
           type="text"
           placeholder={getIdPlaceholder()}
           value={idNumber}
-          onChange={(event) => setIdNumber(event.target.value)}
+          onChange={(event) =>
+            setIdNumber(event.target.value)
+          }
           style={inputStyle}
         />
+
+        {role === "Student" && (
+          <p
+            style={{
+              marginTop: "-7px",
+              marginBottom: "15px",
+              color: "#94a3b8",
+              fontSize: "13px",
+            }}
+          >
+            Example: 24248-CS-000
+          </p>
+        )}
 
         <input
           type="email"
           placeholder="Email"
           value={email}
-          onChange={(event) => setEmail(event.target.value)}
+          onChange={(event) =>
+            setEmail(event.target.value)
+          }
           autoComplete="email"
           style={inputStyle}
         />
@@ -195,7 +291,9 @@ function Register() {
           type="password"
           placeholder="Password"
           value={password}
-          onChange={(event) => setPassword(event.target.value)}
+          onChange={(event) =>
+            setPassword(event.target.value)
+          }
           autoComplete="new-password"
           style={inputStyle}
         />
@@ -204,7 +302,11 @@ function Register() {
           type="password"
           placeholder="Confirm Password"
           value={confirmPassword}
-          onChange={(event) => setConfirmPassword(event.target.value)}
+          onChange={(event) =>
+            setConfirmPassword(
+              event.target.value
+            )
+          }
           autoComplete="new-password"
           style={inputStyle}
         />
@@ -217,15 +319,19 @@ function Register() {
             padding: "14px",
             border: "none",
             borderRadius: "10px",
-            background: loading ? "#64748b" : "#38bdf8",
+            background: loading
+              ? "#64748b"
+              : "#38bdf8",
             color: "#ffffff",
             fontWeight: "700",
             fontSize: "16px",
-            cursor: loading ? "not-allowed" : "pointer",
+            cursor: loading
+              ? "not-allowed"
+              : "pointer",
           }}
         >
           {loading
-            ? "Creating Account..."
+            ? "Checking & Creating..."
             : `Create ${role} Account`}
         </button>
 

@@ -11,7 +11,12 @@ import Repository from "./components/Repository";
 import Login from "./components/Login";
 import Register from "./components/Register";
 import ForgotPassword from "./components/ForgotPassword";
+import AdminUpload from "./components/AdminUpload";
+import AdminPanel from "./components/AdminPanel";
 import { supabase } from "./supabaseClient";
+
+// TKR COLLEGE LOGO
+import tkrLogo from "./assets/tkr-logo.png";
 
 import "./App.css";
 
@@ -115,8 +120,10 @@ function ProfileMenu({
             padding: "18px",
             borderRadius: "14px",
             background: "#1e293b",
-            border: "1px solid rgba(255,255,255,0.14)",
-            boxShadow: "0 20px 45px rgba(0,0,0,0.4)",
+            border:
+              "1px solid rgba(255,255,255,0.14)",
+            boxShadow:
+              "0 20px 45px rgba(0,0,0,0.4)",
             zIndex: 3000,
           }}
         >
@@ -167,6 +174,7 @@ function ProfileMenu({
               borderRadius: "8px",
               color: "#ffffff",
               textAlign: "center",
+              textDecoration: "none",
             }}
           >
             Dashboard
@@ -219,8 +227,54 @@ function Home({
   return (
     <div className="app">
       <nav className="navbar">
-        <NavLink to="/" className="logo">
-          Project Hub AI
+        {/* TKR LOGO + PROJECT NAME */}
+
+        <NavLink
+          to="/"
+          className="logo"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "11px",
+            textDecoration: "none",
+          }}
+        >
+          <img
+            src={tkrLogo}
+            alt="TKR College Logo"
+            style={{
+              width: "48px",
+              height: "48px",
+              objectFit: "contain",
+              background: "#ffffff",
+              padding: "4px",
+              borderRadius: "9px",
+            }}
+          />
+
+          <div>
+            <div
+              style={{
+                fontSize: "18px",
+                fontWeight: "800",
+                color: "#ffffff",
+              }}
+            >
+              Project Hub AI
+            </div>
+
+            <div
+              style={{
+                marginTop: "2px",
+                fontSize: "10px",
+                fontWeight: "500",
+                color: "#cbd5e1",
+                whiteSpace: "nowrap",
+              }}
+            >
+              TKR College of Engineering & Technology
+            </div>
+          </div>
         </NavLink>
 
         <div className="nav-links">
@@ -248,6 +302,41 @@ function Home({
 
       <main>
         <section className="hero">
+          {/* COLLEGE LOGO */}
+
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              marginBottom: "20px",
+            }}
+          >
+            <img
+              src={tkrLogo}
+              alt="TKR College of Engineering & Technology"
+              style={{
+                width: "115px",
+                height: "115px",
+                objectFit: "contain",
+                background: "#ffffff",
+                padding: "8px",
+                borderRadius: "16px",
+                boxShadow:
+                  "0 10px 30px rgba(0,0,0,0.3)",
+              }}
+            />
+          </div>
+
+          <p
+            style={{
+              color: "#38bdf8",
+              fontWeight: "700",
+              marginBottom: "10px",
+            }}
+          >
+            TKR College of Engineering & Technology
+          </p>
+
           <h1>
             AI-Powered Academic Project Repository
           </h1>
@@ -334,11 +423,11 @@ function Home({
           </div>
 
           <div className="card">
-            <h3>✅ Admin Approval</h3>
+            <h3>✅ Admin Management</h3>
 
             <p>
-              Administrators can review, approve, or
-              reject submitted academic projects.
+              Administrators can manage academic project
+              information and uploaded documentation.
             </p>
           </div>
 
@@ -346,7 +435,7 @@ function Home({
             <h3>📤 Project Upload</h3>
 
             <p>
-              Students can upload project titles,
+              Administrators can upload project titles,
               abstracts, technologies, and documentation.
             </p>
           </div>
@@ -363,15 +452,27 @@ function Home({
       </main>
 
       <footer>
-        © 2026 Project Hub AI | Academic Project
-        Repository and Duplicate Detection System
+        <div>
+          © 2026 Project Hub AI | Academic Project
+          Repository and Duplicate Detection System
+        </div>
+
+        <div
+          style={{
+            marginTop: "6px",
+            fontSize: "13px",
+            color: "#94a3b8",
+          }}
+        >
+          TKR College of Engineering & Technology
+        </div>
       </footer>
     </div>
   );
 }
 
 /* =========================================
-   DASHBOARD
+   STUDENT / FACULTY DASHBOARD
 ========================================= */
 
 function Dashboard({
@@ -397,24 +498,44 @@ function Dashboard({
           padding: "40px",
           borderRadius: "20px",
           textAlign: "center",
-          background: "rgba(255,255,255,0.08)",
-          border: "1px solid rgba(255,255,255,0.12)",
+          background:
+            "rgba(255,255,255,0.08)",
+          border:
+            "1px solid rgba(255,255,255,0.12)",
         }}
       >
+        {/* COLLEGE LOGO */}
+
         <div
           style={{
-            width: "80px",
-            height: "80px",
-            margin: "0 auto 20px",
-            borderRadius: "50%",
-            display: "grid",
-            placeItems: "center",
-            background: "#38bdf8",
-            fontSize: "38px",
+            display: "flex",
+            justifyContent: "center",
+            marginBottom: "18px",
           }}
         >
-          👤
+          <img
+            src={tkrLogo}
+            alt="TKR College Logo"
+            style={{
+              width: "90px",
+              height: "90px",
+              objectFit: "contain",
+              background: "#ffffff",
+              borderRadius: "14px",
+              padding: "7px",
+            }}
+          />
         </div>
+
+        <p
+          style={{
+            color: "#38bdf8",
+            fontWeight: "700",
+            marginBottom: "8px",
+          }}
+        >
+          TKR College of Engineering & Technology
+        </p>
 
         <h1>{role} Dashboard</h1>
 
@@ -457,16 +578,33 @@ function Dashboard({
         <NavLink
           to="/repository"
           style={{
-            display: "inline-block",
+            display: "block",
             marginTop: "25px",
             padding: "13px 22px",
             borderRadius: "10px",
             background: "#38bdf8",
             color: "#ffffff",
             fontWeight: "700",
+            textDecoration: "none",
           }}
         >
           View My Projects
+        </NavLink>
+
+        <NavLink
+          to="/"
+          style={{
+            display: "block",
+            marginTop: "15px",
+            padding: "13px 22px",
+            borderRadius: "10px",
+            background: "#475569",
+            color: "#ffffff",
+            fontWeight: "700",
+            textDecoration: "none",
+          }}
+        >
+          Home
         </NavLink>
 
         <button
@@ -475,7 +613,7 @@ function Dashboard({
           style={{
             display: "block",
             width: "100%",
-            marginTop: "20px",
+            marginTop: "15px",
             padding: "13px",
             border: "none",
             borderRadius: "10px",
@@ -508,6 +646,20 @@ function NotFound() {
       }}
     >
       <div style={{ textAlign: "center" }}>
+        <img
+          src={tkrLogo}
+          alt="TKR College Logo"
+          style={{
+            width: "90px",
+            height: "90px",
+            objectFit: "contain",
+            background: "#ffffff",
+            padding: "6px",
+            borderRadius: "12px",
+            marginBottom: "20px",
+          }}
+        />
+
         <h1>Page Not Found</h1>
 
         <NavLink
@@ -541,6 +693,10 @@ function App() {
   const [authLoading, setAuthLoading] =
     useState(true);
 
+  /* =========================================
+     LOAD SUPABASE SESSION
+  ========================================= */
+
   useEffect(() => {
     const loadSession = async () => {
       const {
@@ -551,7 +707,8 @@ function App() {
         const user = session.user;
 
         const role =
-          user.user_metadata?.role || "Student";
+          user.user_metadata?.role ||
+          "Student";
 
         setUserEmail(user.email);
         setUserRole(role);
@@ -618,12 +775,21 @@ function App() {
     };
   }, []);
 
+  /* =========================================
+     LOGOUT
+  ========================================= */
+
   const handleLogout = async () => {
     try {
       await supabase.auth.signOut();
 
-      localStorage.removeItem("userEmail");
-      localStorage.removeItem("userRole");
+      localStorage.removeItem(
+        "userEmail"
+      );
+
+      localStorage.removeItem(
+        "userRole"
+      );
 
       setUserEmail(null);
       setUserRole(null);
@@ -636,6 +802,10 @@ function App() {
       );
     }
   };
+
+  /* =========================================
+     LOADING
+  ========================================= */
 
   if (authLoading) {
     return (
@@ -653,8 +823,14 @@ function App() {
     );
   }
 
+  /* =========================================
+     ROUTES
+  ========================================= */
+
   return (
     <Routes>
+      {/* HOME */}
+
       <Route
         path="/"
         element={
@@ -666,6 +842,8 @@ function App() {
         }
       />
 
+      {/* LOGIN */}
+
       <Route
         path="/login"
         element={
@@ -675,8 +853,8 @@ function App() {
                 userRole === "Admin"
                   ? "/admin"
                   : userRole === "Faculty"
-                  ? "/faculty"
-                  : "/student"
+                    ? "/faculty"
+                    : "/student"
               }
               replace
             />
@@ -686,34 +864,51 @@ function App() {
         }
       />
 
+      {/* REGISTER */}
+
       <Route
         path="/register"
         element={
           userEmail ? (
-            <Navigate to="/" replace />
+            <Navigate
+              to="/"
+              replace
+            />
           ) : (
             <Register />
           )
         }
       />
 
+      {/* FORGOT PASSWORD */}
+
       <Route
         path="/forgot-password"
-        element={<ForgotPassword />}
+        element={
+          <ForgotPassword />
+        }
       />
+
+      {/* REPOSITORY */}
 
       <Route
         path="/repository"
         element={
-          <ProtectedRoute userEmail={userEmail}>
+          <ProtectedRoute
+            userEmail={userEmail}
+          >
             <Repository
               userEmail={userEmail}
               userRole={userRole}
-              handleLogout={handleLogout}
+              handleLogout={
+                handleLogout
+              }
             />
           </ProtectedRoute>
         }
       />
+
+      {/* STUDENT DASHBOARD */}
 
       <Route
         path="/student"
@@ -726,11 +921,15 @@ function App() {
             <Dashboard
               role="Student"
               userEmail={userEmail}
-              handleLogout={handleLogout}
+              handleLogout={
+                handleLogout
+              }
             />
           </RoleProtectedRoute>
         }
       />
+
+      {/* FACULTY DASHBOARD */}
 
       <Route
         path="/faculty"
@@ -743,11 +942,17 @@ function App() {
             <Dashboard
               role="Faculty"
               userEmail={userEmail}
-              handleLogout={handleLogout}
+              handleLogout={
+                handleLogout
+              }
             />
           </RoleProtectedRoute>
         }
       />
+
+      {/* =====================================
+          PROFESSIONAL ADMIN CONTROL PANEL
+      ===================================== */}
 
       <Route
         path="/admin"
@@ -757,14 +962,35 @@ function App() {
             userRole={userRole}
             allowedRole="Admin"
           >
-            <Dashboard
-              role="Admin"
+            <AdminPanel
               userEmail={userEmail}
-              handleLogout={handleLogout}
+              handleLogout={
+                handleLogout
+              }
             />
           </RoleProtectedRoute>
         }
       />
+
+      {/* OLD ADMIN UPLOAD PAGE
+          Keep this route for now.
+          Main admin upload is now also inside AdminPanel.
+      */}
+
+      <Route
+        path="/admin/upload"
+        element={
+          <RoleProtectedRoute
+            userEmail={userEmail}
+            userRole={userRole}
+            allowedRole="Admin"
+          >
+            <AdminUpload />
+          </RoleProtectedRoute>
+        }
+      />
+
+      {/* NOT FOUND */}
 
       <Route
         path="*"

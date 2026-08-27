@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { supabase } from "../supabaseClient";
+import tkrLogo from "../assets/tkr-logo.png";
 
 const inputStyle = {
   width: "100%",
@@ -89,6 +90,7 @@ function Login() {
       const savedRole =
         data.user.user_metadata?.role || "Student";
 
+      // Verify selected role matches registered account role
       if (
         savedRole.toLowerCase() !==
         selectedRole.toLowerCase()
@@ -102,7 +104,6 @@ function Login() {
         return;
       }
 
-      // App.jsx will also detect this Supabase session automatically
       localStorage.setItem(
         "userEmail",
         data.user.email || ""
@@ -178,20 +179,39 @@ function Login() {
             "0 20px 55px rgba(0,0,0,0.35)",
         }}
       >
+        {/* TKR COLLEGE LOGO */}
         <div
           style={{
-            width: "72px",
-            height: "72px",
-            margin: "0 auto 18px",
-            borderRadius: "50%",
-            display: "grid",
-            placeItems: "center",
-            background: "#38bdf8",
-            fontSize: "34px",
+            display: "flex",
+            justifyContent: "center",
+            marginBottom: "18px",
           }}
         >
-          👤
+          <img
+            src={tkrLogo}
+            alt="TKR College of Engineering & Technology"
+            style={{
+              width: "115px",
+              height: "115px",
+              objectFit: "contain",
+              background: "#ffffff",
+              padding: "8px",
+              borderRadius: "14px",
+            }}
+          />
         </div>
+
+        {/* COLLEGE NAME */}
+        <h2
+          style={{
+            textAlign: "center",
+            marginBottom: "8px",
+            fontSize: "19px",
+            lineHeight: "1.4",
+          }}
+        >
+          TKR College of Engineering & Technology
+        </h2>
 
         <h1
           style={{
@@ -241,9 +261,17 @@ function Login() {
           }
           style={inputStyle}
         >
-          <option value="Student">Student</option>
-          <option value="Faculty">Faculty</option>
-          <option value="Admin">Admin</option>
+          <option value="Student">
+            Student
+          </option>
+
+          <option value="Faculty">
+            Faculty
+          </option>
+
+          <option value="Admin">
+            Admin
+          </option>
         </select>
 
         <button
