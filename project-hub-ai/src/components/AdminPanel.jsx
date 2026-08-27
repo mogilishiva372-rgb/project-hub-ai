@@ -6,9 +6,9 @@ import tkrLogo from "../assets/tkr-logo.png";
 function AdminPanel({ userEmail, handleLogout }) {
   const [activeTab, setActiveTab] = useState("upload");
 
-  /* =========================
+  /* =========================================
      UPLOAD PROJECT
-  ========================= */
+  ========================================= */
 
   const [title, setTitle] = useState("");
   const [abstract, setAbstract] = useState("");
@@ -22,26 +22,35 @@ function AdminPanel({ userEmail, handleLogout }) {
   const [uploadMessage, setUploadMessage] = useState("");
   const [uploadLoading, setUploadLoading] = useState(false);
 
-  /* =========================
-     ADD ROLL NUMBER
-  ========================= */
+  /* =========================================
+     STUDENT ROLL NUMBER
+  ========================================= */
 
   const [newRollNumber, setNewRollNumber] = useState("");
   const [studentName, setStudentName] = useState("");
   const [rollMessage, setRollMessage] = useState("");
   const [rollLoading, setRollLoading] = useState(false);
 
-  /* =========================
+  /* =========================================
+     FACULTY ID
+  ========================================= */
+
+  const [facultyId, setFacultyId] = useState("");
+  const [facultyName, setFacultyName] = useState("");
+  const [facultyMessage, setFacultyMessage] = useState("");
+  const [facultyLoading, setFacultyLoading] = useState(false);
+
+  /* =========================================
      PROJECT APPROVAL
-  ========================= */
+  ========================================= */
 
   const [projects, setProjects] = useState([]);
   const [projectsLoading, setProjectsLoading] = useState(false);
   const [approvalMessage, setApprovalMessage] = useState("");
 
-  /* =========================
-     DASHBOARD STATS
-  ========================= */
+  /* =========================================
+     DASHBOARD STATISTICS
+  ========================================= */
 
   const totalProjects = projects.length;
 
@@ -54,9 +63,13 @@ function AdminPanel({ userEmail, handleLogout }) {
       !project.status || project.status === "Pending"
   ).length;
 
-  /* =========================
+  const rejectedProjects = projects.filter(
+    (project) => project.status === "Rejected"
+  ).length;
+
+  /* =========================================
      LOAD PROJECTS
-  ========================= */
+  ========================================= */
 
   const loadProjects = async () => {
     try {
@@ -89,9 +102,9 @@ function AdminPanel({ userEmail, handleLogout }) {
     loadProjects();
   }, []);
 
-  /* =========================
+  /* =========================================
      UPLOAD PROJECT
-  ========================= */
+  ========================================= */
 
   const handleProjectUpload = async (event) => {
     event.preventDefault();
@@ -130,7 +143,7 @@ function AdminPanel({ userEmail, handleLogout }) {
 
       if (user.user_metadata?.role !== "Admin") {
         throw new Error(
-          "Only Admin can upload projects."
+          "Only Admin users can upload projects."
         );
       }
 
@@ -150,9 +163,7 @@ function AdminPanel({ userEmail, handleLogout }) {
           });
 
       if (uploadError) {
-        throw new Error(
-          uploadError.message
-        );
+        throw new Error(uploadError.message);
       }
 
       const { error: insertError } =
@@ -180,9 +191,7 @@ function AdminPanel({ userEmail, handleLogout }) {
           .from("project-files")
           .remove([filePath]);
 
-        throw new Error(
-          insertError.message
-        );
+        throw new Error(insertError.message);
       }
 
       setUploadMessage(
@@ -209,10 +218,7 @@ function AdminPanel({ userEmail, handleLogout }) {
 
       await loadProjects();
     } catch (error) {
-      console.error(
-        "Upload error:",
-        error
-      );
+      console.error("Upload error:", error);
 
       setUploadMessage(
         error.message ||
@@ -223,9 +229,9 @@ function AdminPanel({ userEmail, handleLogout }) {
     }
   };
 
-  /* =========================
-     ADD ROLL NUMBER
-  ========================= */
+  /* =========================================
+     ADD STUDENT ROLL NUMBER
+  ========================================= */
 
   const handleAddRollNumber = async (event) => {
     event.preventDefault();
@@ -239,33 +245,13 @@ function AdminPanel({ userEmail, handleLogout }) {
 
     if (!normalizedRoll) {
       setRollMessage(
-        "Please enter a roll number."
+        "Please enter a student roll number."
       );
       return;
     }
 
     try {
       setRollLoading(true);
-
-      const {
-        data: existingStudent,
-        error: checkError,
-      } = await supabase
-        .from("valid_students")
-        .select("id, roll_number")
-        .eq("roll_number", normalizedRoll)
-        .maybeSingle();
-
-      if (checkError) {
-        throw checkError;
-      }
-
-      if (existingStudent) {
-        setRollMessage(
-          "This roll number already exists."
-        );
-        return;
-      }
 
       const { error } = await supabase
         .from("valid_students")
@@ -280,11 +266,18 @@ function AdminPanel({ userEmail, handleLogout }) {
         ]);
 
       if (error) {
+        if (error.code === "23505") {
+          setRollMessage(
+            "This student roll number already exists."
+          );
+          return;
+        }
+
         throw error;
       }
 
       setRollMessage(
-        `Roll number ${normalizedRoll} added successfully.`
+        `Student roll number ${normalizedRoll} added successfully.`
       );
 
       setNewRollNumber("");
@@ -296,16 +289,101 @@ function AdminPanel({ userEmail, handleLogout }) {
       );
 
       setRollMessage(
-        "Unable to add roll number."
+        "Unable to add student roll number."
       );
     } finally {
       setRollLoading(false);
     }
   };
 
-  /* =========================
+  /* =========================================
+     ADD FACULTY ID
+  ========================================= */
+
+  const handleAddFacultyId = async (event) => {
+    event.preventDefault();
+
+    setFacultyMessage("");
+
+    const normalizedFacultyId = facultyId
+      .trim()
+      .toUpperCase()
+      .replace(/\s+/g, "");
+
+    if (!normalizedFacultyId) {
+      setFacultyMessage(
+        "Please enter a Faculty ID."
+      );
+      return;
+    }
+
+    try {
+      setFacultyLoading(true);
+
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser();
+
+      if (userError || !user) {
+        throw new Error(
+          "Admin login is required."
+        );
+      }
+
+      if (user.user_metadata?.role !== "Admin") {
+        throw new Error(
+          "Only Admin can add Faculty IDs."
+        );
+      }
+
+      const { error } = await supabase
+        .from("valid_faculty")
+        .insert([
+          {
+            faculty_id: normalizedFacultyId,
+            faculty_name:
+              facultyName.trim() || null,
+            is_registered: false,
+            registered_email: null,
+          },
+        ]);
+
+      if (error) {
+        if (error.code === "23505") {
+          setFacultyMessage(
+            "This Faculty ID already exists."
+          );
+          return;
+        }
+
+        throw error;
+      }
+
+      setFacultyMessage(
+        `Faculty ID ${normalizedFacultyId} added successfully.`
+      );
+
+      setFacultyId("");
+      setFacultyName("");
+    } catch (error) {
+      console.error(
+        "Faculty ID error:",
+        error
+      );
+
+      setFacultyMessage(
+        error.message ||
+          "Unable to add Faculty ID."
+      );
+    } finally {
+      setFacultyLoading(false);
+    }
+  };
+
+  /* =========================================
      PROJECT APPROVAL
-  ========================= */
+  ========================================= */
 
   const updateProjectStatus = async (
     projectId,
@@ -353,7 +431,9 @@ function AdminPanel({ userEmail, handleLogout }) {
 
   return (
     <div style={styles.page}>
-      {/* HEADER */}
+      {/* =====================================
+          HEADER
+      ===================================== */}
 
       <header style={styles.header}>
         <div style={styles.brand}>
@@ -404,22 +484,25 @@ function AdminPanel({ userEmail, handleLogout }) {
       </header>
 
       <main style={styles.container}>
-        {/* DASHBOARD TITLE */}
+        {/* =====================================
+            PAGE TITLE
+        ===================================== */}
 
         <div style={styles.titleSection}>
-          <div>
-            <h1 style={styles.pageTitle}>
-              Admin Dashboard
-            </h1>
+          <h1 style={styles.pageTitle}>
+            Admin Dashboard
+          </h1>
 
-            <p style={styles.subtitle}>
-              Manage projects, student roll
-              numbers and project approvals.
-            </p>
-          </div>
+          <p style={styles.subtitle}>
+            Manage academic projects, student
+            roll numbers, faculty IDs and project
+            approvals from one control panel.
+          </p>
         </div>
 
-        {/* STATISTICS */}
+        {/* =====================================
+            STATISTICS
+        ===================================== */}
 
         <section style={styles.statsGrid}>
           <div style={styles.statCard}>
@@ -469,12 +552,34 @@ function AdminPanel({ userEmail, handleLogout }) {
               </h2>
             </div>
           </div>
+
+          <div style={styles.statCard}>
+            <span style={styles.statIcon}>
+              ❌
+            </span>
+
+            <div>
+              <p style={styles.statLabel}>
+                Rejected
+              </p>
+
+              <h2 style={styles.statNumber}>
+                {rejectedProjects}
+              </h2>
+            </div>
+          </div>
         </section>
 
-        {/* PROFESSIONAL TABS */}
+        {/* =====================================
+            ADMIN PANEL
+        ===================================== */}
 
         <section style={styles.panel}>
+          {/* PROFESSIONAL TABS */}
+
           <div style={styles.tabs}>
+            {/* UPLOAD */}
+
             <button
               type="button"
               onClick={() =>
@@ -504,6 +609,8 @@ function AdminPanel({ userEmail, handleLogout }) {
               </span>
             </button>
 
+            {/* STUDENT */}
+
             <button
               type="button"
               onClick={() =>
@@ -517,12 +624,12 @@ function AdminPanel({ userEmail, handleLogout }) {
               }}
             >
               <span style={styles.tabIcon}>
-                ➕
+                🎓
               </span>
 
               <span>
                 <strong>
-                  Add Roll Number
+                  Student Roll No.
                 </strong>
 
                 <small
@@ -532,6 +639,39 @@ function AdminPanel({ userEmail, handleLogout }) {
                 </small>
               </span>
             </button>
+
+            {/* FACULTY */}
+
+            <button
+              type="button"
+              onClick={() =>
+                setActiveTab("faculty")
+              }
+              style={{
+                ...styles.tab,
+                ...(activeTab === "faculty"
+                  ? styles.activeTab
+                  : {}),
+              }}
+            >
+              <span style={styles.tabIcon}>
+                👨‍🏫
+              </span>
+
+              <span>
+                <strong>
+                  Faculty ID
+                </strong>
+
+                <small
+                  style={styles.tabDescription}
+                >
+                  Authorize faculty
+                </small>
+              </span>
+            </button>
+
+            {/* APPROVAL */}
 
             <button
               type="button"
@@ -564,9 +704,9 @@ function AdminPanel({ userEmail, handleLogout }) {
             </button>
           </div>
 
-          {/* ========================
-              UPLOAD TAB
-          ======================== */}
+          {/* =================================
+              UPLOAD PROJECT TAB
+          ================================= */}
 
           {activeTab === "upload" && (
             <div style={styles.tabContent}>
@@ -579,7 +719,7 @@ function AdminPanel({ userEmail, handleLogout }) {
                   <p style={styles.sectionText}>
                     Enter complete academic
                     project information and
-                    upload the documentation.
+                    upload project documentation.
                   </p>
                 </div>
 
@@ -589,14 +729,10 @@ function AdminPanel({ userEmail, handleLogout }) {
               </div>
 
               <form
-                onSubmit={
-                  handleProjectUpload
-                }
+                onSubmit={handleProjectUpload}
               >
                 <div style={styles.formGrid}>
-                  <div
-                    style={styles.fullWidth}
-                  >
+                  <div style={styles.fullWidth}>
                     <label style={styles.label}>
                       Project Title
                     </label>
@@ -686,9 +822,7 @@ function AdminPanel({ userEmail, handleLogout }) {
                     />
                   </div>
 
-                  <div
-                    style={styles.fullWidth}
-                  >
+                  <div style={styles.fullWidth}>
                     <label style={styles.label}>
                       Student Names
                     </label>
@@ -706,9 +840,7 @@ function AdminPanel({ userEmail, handleLogout }) {
                     />
                   </div>
 
-                  <div
-                    style={styles.fullWidth}
-                  >
+                  <div style={styles.fullWidth}>
                     <label style={styles.label}>
                       Project Abstract
                     </label>
@@ -729,23 +861,15 @@ function AdminPanel({ userEmail, handleLogout }) {
                     />
                   </div>
 
-                  <div
-                    style={styles.fullWidth}
-                  >
+                  <div style={styles.fullWidth}>
                     <label style={styles.label}>
                       Project File
                     </label>
 
                     <div
-                      style={
-                        styles.fileUploadBox
-                      }
+                      style={styles.fileUploadBox}
                     >
-                      <div
-                        style={
-                          styles.fileIcon
-                        }
-                      >
+                      <div style={styles.fileIcon}>
                         📎
                       </div>
 
@@ -755,11 +879,7 @@ function AdminPanel({ userEmail, handleLogout }) {
                           documentation
                         </strong>
 
-                        <p
-                          style={
-                            styles.fileHelp
-                          }
-                        >
+                        <p style={styles.fileHelp}>
                           PDF, DOC, DOCX or ZIP
                         </p>
                       </div>
@@ -775,9 +895,7 @@ function AdminPanel({ userEmail, handleLogout }) {
                               null
                           )
                         }
-                        style={
-                          styles.fileInput
-                        }
+                        style={styles.fileInput}
                       />
                     </div>
 
@@ -803,9 +921,7 @@ function AdminPanel({ userEmail, handleLogout }) {
                 <button
                   type="submit"
                   disabled={uploadLoading}
-                  style={
-                    styles.primaryButton
-                  }
+                  style={styles.primaryButton}
                 >
                   {uploadLoading
                     ? "Uploading..."
@@ -815,9 +931,9 @@ function AdminPanel({ userEmail, handleLogout }) {
             </div>
           )}
 
-          {/* ========================
-              ROLL NUMBER TAB
-          ======================== */}
+          {/* =================================
+              STUDENT ROLL NUMBER TAB
+          ================================= */}
 
           {activeTab === "roll" && (
             <div style={styles.tabContent}>
@@ -828,9 +944,9 @@ function AdminPanel({ userEmail, handleLogout }) {
                   </h2>
 
                   <p style={styles.sectionText}>
-                    Only students whose roll
-                    numbers are registered here
-                    can create Student accounts.
+                    Only approved student roll
+                    numbers can create Student
+                    accounts.
                   </p>
                 </div>
 
@@ -839,18 +955,16 @@ function AdminPanel({ userEmail, handleLogout }) {
                 </span>
               </div>
 
-              <div
-                style={
-                  styles.rollNumberCard
-                }
-              >
+              <div style={styles.accessCard}>
+                <div style={styles.accessIcon}>
+                  🎓
+                </div>
+
                 <form
-                  onSubmit={
-                    handleAddRollNumber
-                  }
+                  onSubmit={handleAddRollNumber}
                 >
                   <label style={styles.label}>
-                    New Roll Number
+                    Student Roll Number
                   </label>
 
                   <input
@@ -882,9 +996,7 @@ function AdminPanel({ userEmail, handleLogout }) {
                   />
 
                   {rollMessage && (
-                    <div
-                      style={styles.message}
-                    >
+                    <div style={styles.message}>
                       {rollMessage}
                     </div>
                   )}
@@ -892,22 +1004,118 @@ function AdminPanel({ userEmail, handleLogout }) {
                   <button
                     type="submit"
                     disabled={rollLoading}
-                    style={
-                      styles.primaryButton
-                    }
+                    style={styles.primaryButton}
                   >
                     {rollLoading
                       ? "Adding..."
-                      : "➕ Add Roll Number"}
+                      : "➕ Add Student Roll Number"}
                   </button>
                 </form>
               </div>
             </div>
           )}
 
-          {/* ========================
-              APPROVAL TAB
-          ======================== */}
+          {/* =================================
+              FACULTY ID TAB
+          ================================= */}
+
+          {activeTab === "faculty" && (
+            <div style={styles.tabContent}>
+              <div style={styles.sectionHeader}>
+                <div>
+                  <h2 style={styles.sectionTitle}>
+                    Add Faculty ID
+                  </h2>
+
+                  <p style={styles.sectionText}>
+                    Add approved Faculty IDs.
+                    Only Faculty members with an
+                    approved ID can create a
+                    Faculty account.
+                  </p>
+                </div>
+
+                <span style={styles.facultyBadge}>
+                  FACULTY ACCESS
+                </span>
+              </div>
+
+              <div style={styles.accessCard}>
+                <div style={styles.accessIcon}>
+                  👨‍🏫
+                </div>
+
+                <form
+                  onSubmit={handleAddFacultyId}
+                >
+                  <label style={styles.label}>
+                    Faculty ID
+                  </label>
+
+                  <input
+                    type="text"
+                    value={facultyId}
+                    onChange={(event) =>
+                      setFacultyId(
+                        event.target.value
+                      )
+                    }
+                    placeholder="Enter Faculty ID"
+                    style={styles.input}
+                  />
+
+                  <label style={styles.label}>
+                    Faculty Name
+                  </label>
+
+                  <input
+                    type="text"
+                    value={facultyName}
+                    onChange={(event) =>
+                      setFacultyName(
+                        event.target.value
+                      )
+                    }
+                    placeholder="Faculty name (optional)"
+                    style={styles.input}
+                  />
+
+                  <div style={styles.infoBox}>
+                    <strong>
+                      Faculty Registration Security
+                    </strong>
+
+                    <p style={styles.infoText}>
+                      Faculty registration will
+                      check this approved Faculty
+                      ID list before allowing an
+                      account to be created.
+                    </p>
+                  </div>
+
+                  {facultyMessage && (
+                    <div style={styles.message}>
+                      {facultyMessage}
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={facultyLoading}
+                    style={styles.primaryButton}
+                  >
+                    {facultyLoading
+                      ? "Adding Faculty ID..."
+                      : "👨‍🏫 Add Faculty ID"}
+                  </button>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {/* =================================
+              PROJECT APPROVAL TAB
+          ================================= */}
 
           {activeTab === "approval" && (
             <div style={styles.tabContent}>
@@ -927,9 +1135,7 @@ function AdminPanel({ userEmail, handleLogout }) {
                 <button
                   type="button"
                   onClick={loadProjects}
-                  style={
-                    styles.refreshButton
-                  }
+                  style={styles.refreshButton}
                 >
                   ↻ Refresh
                 </button>
@@ -942,23 +1148,15 @@ function AdminPanel({ userEmail, handleLogout }) {
               )}
 
               {projectsLoading ? (
-                <div
-                  style={styles.emptyState}
-                >
+                <div style={styles.emptyState}>
                   Loading projects...
                 </div>
               ) : projects.length === 0 ? (
-                <div
-                  style={styles.emptyState}
-                >
+                <div style={styles.emptyState}>
                   No projects found.
                 </div>
               ) : (
-                <div
-                  style={
-                    styles.projectList
-                  }
-                >
+                <div style={styles.projectList}>
                   {projects.map((project) => {
                     const status =
                       project.status ||
@@ -1003,13 +1201,14 @@ function AdminPanel({ userEmail, handleLogout }) {
                           <span
                             style={{
                               ...styles.statusBadge,
+
                               ...(status ===
                               "Approved"
                                 ? styles.approvedStatus
                                 : status ===
-                                  "Rejected"
-                                ? styles.rejectedStatus
-                                : styles.pendingStatus),
+                                    "Rejected"
+                                  ? styles.rejectedStatus
+                                  : styles.pendingStatus),
                             }}
                           >
                             {status}
@@ -1045,6 +1244,15 @@ function AdminPanel({ userEmail, handleLogout }) {
                             </strong>{" "}
                             {
                               project.technology
+                            }
+                          </p>
+
+                          <p>
+                            <strong>
+                              Uploaded by:
+                            </strong>{" "}
+                            {
+                              project.created_by
                             }
                           </p>
                         </div>
@@ -1112,9 +1320,9 @@ function AdminPanel({ userEmail, handleLogout }) {
   );
 }
 
-/* =========================
+/* =========================================
    PROFESSIONAL STYLES
-========================= */
+========================================= */
 
 const styles = {
   page: {
@@ -1231,7 +1439,7 @@ const styles = {
   statsGrid: {
     display: "grid",
     gridTemplateColumns:
-      "repeat(auto-fit,minmax(210px,1fr))",
+      "repeat(auto-fit,minmax(200px,1fr))",
     gap: "16px",
     marginBottom: "24px",
   },
@@ -1276,15 +1484,21 @@ const styles = {
 
   tabs: {
     display: "grid",
+
+    // Four professional tabs.
+    // Automatically wraps on smaller screens.
     gridTemplateColumns:
-      "repeat(3,1fr)",
+      "repeat(auto-fit,minmax(190px,1fr))",
+
     background: "#0b1220",
+
     borderBottom:
       "1px solid rgba(148,163,184,0.15)",
   },
 
   tab: {
-    padding: "20px 16px",
+    minHeight: "82px",
+    padding: "18px 14px",
     border: "none",
     borderRight:
       "1px solid rgba(148,163,184,0.12)",
@@ -1327,6 +1541,7 @@ const styles = {
     gap: "15px",
     alignItems: "flex-start",
     marginBottom: "26px",
+    flexWrap: "wrap",
   },
 
   sectionTitle: {
@@ -1337,6 +1552,7 @@ const styles = {
   sectionText: {
     margin: "7px 0 0",
     color: "#94a3b8",
+    lineHeight: "1.6",
   },
 
   sectionBadge: {
@@ -1349,10 +1565,20 @@ const styles = {
     fontWeight: "800",
   },
 
+  facultyBadge: {
+    padding: "7px 11px",
+    borderRadius: "20px",
+    background:
+      "rgba(168,85,247,0.12)",
+    color: "#c084fc",
+    fontSize: "10px",
+    fontWeight: "800",
+  },
+
   formGrid: {
     display: "grid",
     gridTemplateColumns:
-      "repeat(2,minmax(0,1fr))",
+      "repeat(auto-fit,minmax(260px,1fr))",
     gap: "18px",
   },
 
@@ -1378,7 +1604,7 @@ const styles = {
     color: "#ffffff",
     outline: "none",
     fontSize: "14px",
-    marginBottom: "4px",
+    marginBottom: "16px",
   },
 
   fileUploadBox: {
@@ -1419,7 +1645,7 @@ const styles = {
   },
 
   primaryButton: {
-    marginTop: "22px",
+    marginTop: "18px",
     padding: "13px 22px",
     border: "none",
     borderRadius: "9px",
@@ -1427,6 +1653,7 @@ const styles = {
       "linear-gradient(135deg,#0284c7,#2563eb)",
     color: "#ffffff",
     fontWeight: "700",
+    fontSize: "14px",
     cursor: "pointer",
   },
 
@@ -1437,16 +1664,50 @@ const styles = {
     background:
       "rgba(56,189,248,0.1)",
     color: "#bae6fd",
+    lineHeight: "1.5",
   },
 
-  rollNumberCard: {
-    maxWidth: "600px",
-    padding: "25px",
-    borderRadius: "15px",
+  accessCard: {
+    maxWidth: "620px",
+    padding: "28px",
+    borderRadius: "16px",
     background:
       "rgba(30,41,59,0.65)",
     border:
       "1px solid rgba(148,163,184,0.13)",
+  },
+
+  accessIcon: {
+    width: "58px",
+    height: "58px",
+    display: "grid",
+    placeItems: "center",
+    borderRadius: "14px",
+    marginBottom: "22px",
+    fontSize: "28px",
+    background:
+      "rgba(56,189,248,0.12)",
+    border:
+      "1px solid rgba(56,189,248,0.2)",
+  },
+
+  infoBox: {
+    marginTop: "4px",
+    padding: "15px",
+    borderRadius: "10px",
+    background:
+      "rgba(168,85,247,0.08)",
+    border:
+      "1px solid rgba(168,85,247,0.18)",
+    color: "#e9d5ff",
+  },
+
+  infoText: {
+    margin:
+      "7px 0 0",
+    fontSize: "13px",
+    color: "#cbd5e1",
+    lineHeight: "1.5",
   },
 
   refreshButton: {
@@ -1483,6 +1744,7 @@ const styles = {
     justifyContent: "space-between",
     gap: "15px",
     alignItems: "flex-start",
+    flexWrap: "wrap",
   },
 
   projectTitle: {
