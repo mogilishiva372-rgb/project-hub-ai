@@ -54,10 +54,7 @@ function Register() {
       return;
     }
 
-    if (
-      role !== "Student" &&
-      role !== "Faculty"
-    ) {
+    if (role !== "Student" && role !== "Faculty") {
       setMessage("Invalid account role.");
       return;
     }
@@ -65,22 +62,18 @@ function Register() {
     try {
       setLoading(true);
 
-      /*
-        =========================================
-        NORMALIZE ID
-        =========================================
-      */
+      /* =========================================
+         NORMALIZE STUDENT / FACULTY ID
+      ========================================= */
 
       const finalIdNumber = idNumber
         .trim()
         .toUpperCase()
         .replace(/\s+/g, "");
 
-      /*
-        =========================================
-        STUDENT ROLL NUMBER VALIDATION
-        =========================================
-      */
+      /* =========================================
+         STUDENT ROLL NUMBER CHECK
+      ========================================= */
 
       if (role === "Student") {
         const {
@@ -88,13 +81,8 @@ function Register() {
           error: studentError,
         } = await supabase
           .from("valid_students")
-          .select(
-            "roll_number, is_registered"
-          )
-          .eq(
-            "roll_number",
-            finalIdNumber
-          )
+          .select("roll_number")
+          .eq("roll_number", finalIdNumber)
           .maybeSingle();
 
         if (studentError) {
@@ -106,7 +94,6 @@ function Register() {
           setMessage(
             "Unable to verify Student Roll Number. Please try again."
           );
-
           return;
         }
 
@@ -114,16 +101,13 @@ function Register() {
           setMessage(
             "Invalid Student Roll Number. Please enter an approved TKR College roll number."
           );
-
           return;
         }
       }
 
-      /*
-        =========================================
-        FACULTY ID VALIDATION
-        =========================================
-      */
+      /* =========================================
+         FACULTY ID CHECK
+      ========================================= */
 
       if (role === "Faculty") {
         const {
@@ -131,13 +115,8 @@ function Register() {
           error: facultyError,
         } = await supabase
           .from("valid_faculty")
-          .select(
-            "faculty_id, is_registered"
-          )
-          .eq(
-            "faculty_id",
-            finalIdNumber
-          )
+          .select("faculty_id")
+          .eq("faculty_id", finalIdNumber)
           .maybeSingle();
 
         if (facultyError) {
@@ -149,24 +128,20 @@ function Register() {
           setMessage(
             "Unable to verify Faculty ID. Please try again."
           );
-
           return;
         }
 
         if (!validFaculty) {
           setMessage(
-            "Invalid Faculty ID. Please enter an approved Faculty ID provided by the Admin."
+            "Invalid Faculty ID. Please enter a Faculty ID approved by the Admin."
           );
-
           return;
         }
       }
 
-      /*
-        =========================================
-        CREATE SUPABASE AUTH ACCOUNT
-        =========================================
-      */
+      /* =========================================
+         CREATE SUPABASE ACCOUNT
+      ========================================= */
 
       const { data, error } =
         await supabase.auth.signUp({
@@ -175,12 +150,8 @@ function Register() {
 
           options: {
             data: {
-              full_name:
-                fullName.trim(),
-
-              id_number:
-                finalIdNumber,
-
+              full_name: fullName.trim(),
+              id_number: finalIdNumber,
               role,
             },
           },
@@ -191,11 +162,9 @@ function Register() {
         return;
       }
 
-      /*
-        =========================================
-        SUCCESS
-        =========================================
-      */
+      /* =========================================
+         SUCCESS
+      ========================================= */
 
       if (data.user) {
         setMessageType("success");
@@ -210,29 +179,18 @@ function Register() {
           );
         }
 
-        /*
-          Clear form
-        */
-
         setFullName("");
         setIdNumber("");
         setEmail("");
         setPassword("");
         setConfirmPassword("");
 
-        /*
-          Redirect to login
-        */
-
         setTimeout(() => {
           navigate("/login");
         }, 2500);
       }
     } catch (error) {
-      console.error(
-        "Registration error:",
-        error
-      );
+      console.error("Registration error:", error);
 
       setMessage(
         "Unable to create account. Please try again."
@@ -243,7 +201,7 @@ function Register() {
   };
 
   /* =========================================
-     ID PLACEHOLDER
+     PLACEHOLDER
   ========================================= */
 
   const getIdPlaceholder = () => {
@@ -254,10 +212,6 @@ function Register() {
     return "Faculty ID";
   };
 
-  /* =========================================
-     PAGE
-  ========================================= */
-
   return (
     <div
       style={{
@@ -265,10 +219,8 @@ function Register() {
         display: "grid",
         placeItems: "center",
         padding: "24px",
-
         background:
           "linear-gradient(135deg,#0f172a,#1e293b,#312e81)",
-
         color: "#ffffff",
       }}
     >
@@ -278,13 +230,9 @@ function Register() {
           width: "min(430px, 100%)",
           padding: "38px",
           borderRadius: "20px",
-
-          background:
-            "rgba(255,255,255,0.08)",
-
+          background: "rgba(255,255,255,0.08)",
           border:
             "1px solid rgba(255,255,255,0.13)",
-
           boxShadow:
             "0 20px 55px rgba(0,0,0,0.35)",
         }}
@@ -302,7 +250,7 @@ function Register() {
         >
           <img
             src={tkrLogo}
-            alt="TKR College Logo"
+            alt="TKR College of Engineering & Technology"
             style={{
               width: "105px",
               height: "105px",
@@ -313,10 +261,6 @@ function Register() {
             }}
           />
         </div>
-
-        {/* =====================================
-            HEADING
-        ===================================== */}
 
         <h1
           style={{
@@ -336,8 +280,7 @@ function Register() {
             lineHeight: "1.5",
           }}
         >
-          TKR College of Engineering &
-          Technology
+          TKR College of Engineering & Technology
         </p>
 
         <p
@@ -391,32 +334,24 @@ function Register() {
           placeholder="Full Name"
           value={fullName}
           onChange={(event) =>
-            setFullName(
-              event.target.value
-            )
+            setFullName(event.target.value)
           }
           style={inputStyle}
         />
 
         {/* =====================================
-            STUDENT / FACULTY ID
+            STUDENT ROLL NO / FACULTY ID
         ===================================== */}
 
         <input
           type="text"
-          placeholder={
-            getIdPlaceholder()
-          }
+          placeholder={getIdPlaceholder()}
           value={idNumber}
           onChange={(event) =>
-            setIdNumber(
-              event.target.value
-            )
+            setIdNumber(event.target.value)
           }
           style={inputStyle}
         />
-
-        {/* STUDENT HELP */}
 
         {role === "Student" && (
           <p
@@ -427,12 +362,9 @@ function Register() {
               fontSize: "13px",
             }}
           >
-            Example format:
-            24248-CS-000
+            Example format: 24248-CS-000
           </p>
         )}
-
-        {/* FACULTY HELP */}
 
         {role === "Faculty" && (
           <p
@@ -441,11 +373,9 @@ function Register() {
               marginBottom: "15px",
               color: "#94a3b8",
               fontSize: "13px",
-              lineHeight: "1.5",
             }}
           >
-            Enter the Faculty ID
-            approved by the Admin.
+            Enter the Faculty ID approved by the Admin.
           </p>
         )}
 
@@ -458,9 +388,7 @@ function Register() {
           placeholder="Email"
           value={email}
           onChange={(event) =>
-            setEmail(
-              event.target.value
-            )
+            setEmail(event.target.value)
           }
           autoComplete="email"
           style={inputStyle}
@@ -475,9 +403,7 @@ function Register() {
           placeholder="Password"
           value={password}
           onChange={(event) =>
-            setPassword(
-              event.target.value
-            )
+            setPassword(event.target.value)
           }
           autoComplete="new-password"
           style={inputStyle}
@@ -497,7 +423,7 @@ function Register() {
         />
 
         {/* =====================================
-            CREATE ACCOUNT BUTTON
+            CREATE BUTTON
         ===================================== */}
 
         <button
@@ -508,15 +434,12 @@ function Register() {
             padding: "14px",
             border: "none",
             borderRadius: "10px",
-
             background: loading
               ? "#64748b"
               : "#38bdf8",
-
             color: "#ffffff",
             fontWeight: "700",
             fontSize: "16px",
-
             cursor: loading
               ? "not-allowed"
               : "pointer",
@@ -537,10 +460,8 @@ function Register() {
               marginTop: "16px",
               textAlign: "center",
               lineHeight: "1.5",
-
               color:
-                messageType ===
-                "success"
+                messageType === "success"
                   ? "#86efac"
                   : "#fca5a5",
             }}
@@ -550,7 +471,7 @@ function Register() {
         )}
 
         {/* =====================================
-            LOGIN LINK
+            LOGIN
         ===================================== */}
 
         <p
@@ -573,10 +494,6 @@ function Register() {
           </NavLink>
         </p>
 
-        {/* =====================================
-            HOME
-        ===================================== */}
-
         <p
           style={{
             marginTop: "16px",
@@ -596,10 +513,6 @@ function Register() {
     </div>
   );
 }
-
-/* =========================================
-   INPUT STYLE
-========================================= */
 
 const inputStyle = {
   width: "100%",

@@ -13,6 +13,8 @@ import Register from "./components/Register";
 import ForgotPassword from "./components/ForgotPassword";
 import AdminUpload from "./components/AdminUpload";
 import AdminPanel from "./components/AdminPanel";
+import FacultyDashboard from "./pages/FacultyDashboard";
+
 import { supabase } from "./supabaseClient";
 
 // TKR COLLEGE LOGO
@@ -120,10 +122,8 @@ function ProfileMenu({
             padding: "18px",
             borderRadius: "14px",
             background: "#1e293b",
-            border:
-              "1px solid rgba(255,255,255,0.14)",
-            boxShadow:
-              "0 20px 45px rgba(0,0,0,0.4)",
+            border: "1px solid rgba(255,255,255,0.14)",
+            boxShadow: "0 20px 45px rgba(0,0,0,0.4)",
             zIndex: 3000,
           }}
         >
@@ -227,6 +227,7 @@ function Home({
   return (
     <div className="app">
       <nav className="navbar">
+
         {/* TKR LOGO + PROJECT NAME */}
 
         <NavLink
@@ -302,6 +303,7 @@ function Home({
 
       <main>
         <section className="hero">
+
           {/* COLLEGE LOGO */}
 
           <div
@@ -393,6 +395,7 @@ function Home({
         </section>
 
         <section className="features">
+
           <div className="card">
             <h3>🔍 Smart Search</h3>
 
@@ -448,6 +451,7 @@ function Home({
               with role-based access.
             </p>
           </div>
+
         </section>
       </main>
 
@@ -472,7 +476,7 @@ function Home({
 }
 
 /* =========================================
-   STUDENT / FACULTY DASHBOARD
+   STUDENT DASHBOARD
 ========================================= */
 
 function Dashboard({
@@ -504,6 +508,7 @@ function Dashboard({
             "1px solid rgba(255,255,255,0.12)",
         }}
       >
+
         {/* COLLEGE LOGO */}
 
         <div
@@ -646,6 +651,7 @@ function NotFound() {
       }}
     >
       <div style={{ textAlign: "center" }}>
+
         <img
           src={tkrLogo}
           alt="TKR College Logo"
@@ -829,6 +835,7 @@ function App() {
 
   return (
     <Routes>
+
       {/* HOME */}
 
       <Route
@@ -939,8 +946,7 @@ function App() {
             userRole={userRole}
             allowedRole="Faculty"
           >
-            <Dashboard
-              role="Faculty"
+            <FacultyDashboard
               userEmail={userEmail}
               handleLogout={
                 handleLogout
@@ -950,9 +956,7 @@ function App() {
         }
       />
 
-      {/* =====================================
-          PROFESSIONAL ADMIN CONTROL PANEL
-      ===================================== */}
+      {/* ADMIN DASHBOARD */}
 
       <Route
         path="/admin"
@@ -972,10 +976,7 @@ function App() {
         }
       />
 
-      {/* OLD ADMIN UPLOAD PAGE
-          Keep this route for now.
-          Main admin upload is now also inside AdminPanel.
-      */}
+      {/* OLD ADMIN UPLOAD PAGE */}
 
       <Route
         path="/admin/upload"
@@ -994,8 +995,11 @@ function App() {
 
       <Route
         path="*"
-        element={<NotFound />}
+        element={
+          <NotFound />
+        }
       />
+
     </Routes>
   );
 }
